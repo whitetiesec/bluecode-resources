@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GitHub Security – White Paper</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--primary:#1a3a5c;--accent:#e8401a;--green:#36644b;--gh-green:#1a7f37;--light:#f4f6f9;--border:#cdd5e0;--muted:#5a6376;--github:#24292f}
+html{scroll-behavior:smooth}
+body{font-family:'Segoe UI',system-ui,sans-serif;font-size:16px;color:#222;background:#fff;line-height:1.7}
+a{color:var(--accent)}
+.sticky-nav{position:sticky;top:0;z-index:200;background:var(--github);display:flex;align-items:center;justify-content:space-between;padding:10px 24px;flex-wrap:wrap;gap:8px}
+.sticky-nav .brand{color:#fff;font-size:.8rem;opacity:.8}
+.nav-links{display:flex;gap:6px;flex-wrap:wrap}
+.nav-links a{color:rgba(255,255,255,.75);font-size:.72rem;padding:4px 8px;border-radius:3px;text-decoration:none}
+.nav-links a:hover{background:rgba(255,255,255,.15);color:#fff}
+.dl-btn-nav{background:var(--accent);color:#fff;border:none;padding:7px 16px;border-radius:4px;font-size:.8rem;font-weight:700;cursor:pointer}
+.cover{background:linear-gradient(135deg,#0d1117 0%,#161b22 50%,#1a3a5c 100%);color:#fff;padding:60px 40px 50px;border-bottom:3px solid var(--gh-green)}
+.cover .eyebrow{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;opacity:.55;margin-bottom:12px}
+.cover h1{font-size:clamp(1.5rem,4vw,2.4rem);font-weight:700;line-height:1.2;margin-bottom:16px}
+.cover .subtitle{font-size:1rem;opacity:.8;max-width:660px;line-height:1.6;margin-bottom:28px}
+.cover .meta{font-size:.75rem;opacity:.45;border-top:1px solid rgba(255,255,255,.15);padding-top:14px}
+.badge{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);padding:4px 12px;border-radius:20px;font-size:.75rem;color:#fff;display:inline-block;margin:0 4px 4px 0}
+.page{max-width:900px;margin:0 auto;padding:40px 24px 80px}
+h2{font-size:clamp(1.05rem,3vw,1.3rem);font-weight:700;color:var(--primary);margin:48px 0 14px;padding-bottom:8px;border-bottom:3px solid var(--gh-green)}
+h3{font-size:1.05rem;font-weight:700;color:var(--primary);margin:28px 0 10px}
+h4{font-size:.85rem;font-weight:700;color:var(--muted);margin:20px 0 8px;text-transform:uppercase;letter-spacing:.06em}
+p{margin-bottom:12px}
+ul,ol{margin:10px 0 12px 22px}
+li{margin-bottom:5px}
+code{background:var(--light);padding:1px 5px;border-radius:3px;font-size:.87em;font-family:monospace}
+hr{border:none;border-top:1px solid var(--border);margin:40px 0}
+.toc{background:var(--light);border-left:4px solid var(--gh-green);padding:24px 28px;margin:30px 0;border-radius:6px}
+.toc h3{margin:0 0 14px;font-size:.85rem;text-transform:uppercase;letter-spacing:.1em}
+.toc ol{padding-left:18px}
+.toc li{font-size:.9rem;color:var(--muted);margin:5px 0}
+.callout{border-left:4px solid var(--accent);background:#fff8f6;padding:16px 20px;margin:20px 0;border-radius:0 6px 6px 0}
+.callout strong{color:var(--accent)}
+.callout.green{border-color:var(--gh-green);background:#f0faf5}
+.callout.green strong{color:var(--gh-green)}
+.callout.blue{border-color:var(--primary);background:#f0f4f8}
+.callout.blue strong{color:var(--primary)}
+.tool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin:20px 0}
+.tool-card{border:1px solid var(--border);border-radius:6px;padding:16px;background:#fff}
+.tool-name{font-weight:700;font-size:.95rem;color:var(--primary);margin-bottom:6px}
+.tool-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tag{display:inline-block;font-size:.62rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:2px 8px;border-radius:20px}
+.tag.free{background:#d4f0e2;color:#1a5c3a}
+.tag.team{background:#dce8f4;color:#1a3a5c}
+.tag.ent{background:#fef3d4;color:#7a5c00}
+.tag.ghas{background:#fde8e8;color:#7a1a1a}
+.tag.pub{background:#e8edf4;color:#1a3a5c}
+.tool-card p{font-size:.84rem;color:var(--muted);margin:0;line-height:1.5}
+/* Pipeline diagram */
+.pipeline{display:flex;align-items:stretch;flex-wrap:wrap;border-radius:6px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.1);margin:24px 0}
+.pipe-stage{flex:1;min-width:100px;padding:14px 8px;text-align:center;position:relative}
+.pipe-stage::after{content:'';position:absolute;right:-1px;top:15%;height:70%;border-right:2px dashed rgba(255,255,255,.4);z-index:1}
+.pipe-stage:last-child::after{display:none}
+.pipe-stage.sec{background:var(--accent)}
+.pipe-stage.norm{background:var(--primary)}
+.pipe-stage.gn{background:var(--gh-green)}
+.pipe-icon{font-size:1.3rem;margin-bottom:5px}
+.pipe-title{font-size:.73rem;font-weight:700;color:#fff;display:block}
+.pipe-tools{font-size:.63rem;color:rgba(255,255,255,.8);margin-top:4px;line-height:1.3}
+/* Defense-in-depth diagram */
+.dod-wrap{border-radius:8px;overflow:hidden;margin:24px 0;box-shadow:0 2px 12px rgba(0,0,0,.12)}
+.dod-row{display:grid;grid-template-columns:180px 1fr;align-items:stretch}
+.dod-label{display:flex;flex-direction:column;justify-content:center;padding:14px 18px;color:#fff;font-size:.78rem;font-weight:700;line-height:1.3}
+.dod-label small{font-weight:400;opacity:.8;font-size:.68rem;margin-top:3px}
+.dod-features{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:12px 14px;background:rgba(0,0,0,.08)}
+.dod-tag{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);color:rgba(255,255,255,.92);font-size:.63rem;font-weight:600;padding:3px 9px;border-radius:10px}
+/* Feature comparison banner */
+.gh-banner{background:linear-gradient(135deg,var(--github),#1a3a5c);border-radius:6px;padding:20px 24px;margin:24px 0;color:#fff}
+.gh-banner h4{color:#fff;text-transform:none;letter-spacing:0;font-size:1rem;margin-bottom:10px}
+.gh-banner p{color:rgba(255,255,255,.85);font-size:.9rem;margin:0}
+/* Plan tier badges inline */
+.plan{display:inline-block;padding:1px 7px;border-radius:10px;font-size:.6rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;vertical-align:middle;margin-left:4px}
+.plan-free{background:#d4f0e2;color:#1a5c3a}
+.plan-team{background:#dce8f4;color:#1a3a5c}
+.plan-ent{background:#fef3d4;color:#7a5c00}
+.plan-ghas{background:#fde8e8;color:#7a1a1a}
+/* Access control hierarchy */
+.hierarchy{margin:24px 0;font-size:.82rem}
+.hier-row{display:flex;align-items:stretch;margin-bottom:4px}
+.hier-indent{width:24px;flex-shrink:0;position:relative}
+.hier-indent::before{content:'';position:absolute;left:12px;top:0;bottom:0;border-left:2px solid var(--border)}
+.hier-box{flex:1;background:var(--light);border:1px solid var(--border);border-radius:4px;padding:7px 14px;display:flex;align-items:center;gap:8px}
+.hier-box.l0{background:var(--github);color:#fff;border-color:var(--github)}
+.hier-box.l1{background:#1a3a5c;color:#fff;border-color:#1a3a5c}
+.hier-box.l2{background:#255080;color:#fff;border-color:#255080}
+.hier-box.l3{background:#3a6898;color:#fff;border-color:#3a6898}
+.hier-box.l4{background:#4a80b0;color:#fff;border-color:#4a80b0}
+.hier-box.l5{background:#e8f4f0;color:var(--primary);border-color:var(--gh-green)}
+.hier-icon{font-size:1.1rem;flex-shrink:0}
+.hier-name{font-weight:700;font-size:.82rem}
+.hier-desc{font-size:.72rem;opacity:.85;margin-top:1px}
+/* Big summary table */
+table{width:100%;border-collapse:collapse;margin:20px 0;font-size:.83rem}
+th{background:var(--github);color:#fff;padding:9px 12px;text-align:left;font-size:.78rem}
+td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:nth-child(even) td{background:var(--light)}
+td .chk{color:var(--gh-green);font-weight:700}
+td .no{color:#ccc}
+td .par{color:#e8941a;font-weight:600}
+/* References */
+.references{margin-top:48px;border-top:2px solid var(--border);padding-top:24px}
+.ref-list{list-style:none;padding:0;column-count:2;column-gap:24px}
+.ref-list li{font-size:.78rem;color:var(--muted);padding:4px 0 4px 32px;position:relative;break-inside:avoid}
+.ref-num{position:absolute;left:0;font-weight:700;color:var(--primary)}
+.footer{text-align:center;font-size:.72rem;color:#bbb;margin-top:48px;padding-top:20px;border-top:1px solid var(--border)}
+@media(max-width:650px){.ref-list{column-count:1}.page{padding:20px 14px 50px}.cover{padding:36px 20px 32px}.dod-row{grid-template-columns:1fr}.pipeline{flex-direction:column}}
+@media print{.sticky-nav{display:none}.cover,.pipe-stage,.dod-label,.hier-box{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+
+<nav class="sticky-nav">
+  <span class="brand">Miguel Angel Hernandez Ruiz (whitetie) · Lead Security Engineer at Smallpdf · May 2026</span>
+  <div class="nav-links">
+    <a href="#abstract">Abstract</a>
+    <a href="#intro">Intro</a>
+    <a href="#auth">Auth</a>
+    <a href="#access">Access</a>
+    <a href="#secrets">Secrets</a>
+    <a href="#codescan">Code Scanning</a>
+    <a href="#supply">Supply Chain</a>
+    <a href="#signing">Signing</a>
+    <a href="#policies">Policies</a>
+    <a href="#audit">Audit</a>
+    <a href="#conclusions">Conclusions</a>
+  </div>
+  <button class="dl-btn-nav" onclick="window.print()">⬇ Save as PDF</button>
+</nav>
+
+<div class="cover">
+  <div class="eyebrow">White Paper · GitHub Security · v1.0</div>
+  <h1>Securing the Source:<br>A Practitioner's Guide<br>to GitHub Security</h1>
+  <div>
+    <span class="badge">🔐 Authentication</span>
+    <span class="badge">🔑 Secrets</span>
+    <span class="badge">🔍 Code Scanning</span>
+    <span class="badge">📦 Supply Chain</span>
+    <span class="badge">✍️ Code Signing</span>
+    <span class="badge">📋 Compliance</span>
+  </div>
+  <div class="subtitle" style="margin-top:20px">From credential compromise to supply chain attacks — a complete overview of GitHub's native security capabilities, plan availability, and implementation priorities for software engineering organisations.</div>
+  <div class="meta">Author: Lead Security Engineering, Smallpdf &nbsp;|&nbsp; Version 1.0 &nbsp;|&nbsp; May 2026 &nbsp;|&nbsp; 38 References</div>
+</div>
+
+<div class="page">
+
+<div class="toc">
+  <h3>Table of Contents</h3>
+  <ol>
+    <li><a href="#abstract">Abstract</a></li>
+    <li><a href="#intro">Introduction: The Repository as an Attack Surface</a></li>
+    <li>GitHub Security:
+      <a href="#auth">Authentication</a> ·
+      <a href="#access">Access Control</a> ·
+      <a href="#secrets">Secret Scanning</a> ·
+      <a href="#codescan">Code Scanning</a> ·
+      <a href="#supply">Supply Chain</a> ·
+      <a href="#signing">Code Signing</a> ·
+      <a href="#policies">Security Policies</a> ·
+      <a href="#audit">Audit &amp; Compliance</a>
+    </li>
+    <li><a href="#conclusions">Conclusions &amp; Key Takeaways</a></li>
+    <li><a href="#references">References</a></li>
+  </ol>
+</div>
+
+<!-- ============================================================ -->
+<!-- ABSTRACT -->
+<!-- ============================================================ -->
+<h2 id="abstract">1. Abstract</h2>
+
+<p>Source code is the most valuable intellectual asset a software company owns. It encodes years of engineering investment, competitive differentiators, unreleased product roadmaps, and — critically — the integration credentials and architecture decisions that power production systems. For a decade, the software industry largely treated repositories as internal infrastructure: important, yes, but rarely the primary target of a sophisticated adversary. That assumption was shattered spectacularly in December 2020 when the SolarWinds breach revealed that nation-state attackers had compromised a build pipeline to inject malicious code into a product shipped to 18,000 organisations, including agencies of the US federal government [1][2]. Source code was no longer just an asset to protect; it was a weapon to be poisoned.</p>
+
+<p>The incidents that followed made clear that the SolarWinds attack was not an anomaly. In November 2022, Dropbox disclosed that attackers had stolen 130 of its GitHub repositories after a phishing campaign harvested GitHub authentication tokens from employees [3]. One month later, LastPass confirmed that the devastating December breach — which ultimately exposed encrypted customer password vaults — began with source code stolen from their GitHub repositories in August [4][5]. In January 2023, CircleCI's incident report revealed that malicious actors had exfiltrated GitHub OAuth tokens and API keys stored on their platform, prompting an emergency advisory for thousands of engineering teams to rotate all secrets immediately [6]. In September of that same year, Okta's breach — one that shook the enterprise identity market — was traced back to compromised access to GitHub repositories containing production source code [7]. The pattern is unmistakable: the repository is the new perimeter.</p>
+
+<p>The financial and reputational consequences are severe and often non-linear. Toyota discovered in December 2022 that a contractor had accidentally left an AWS access key in a public GitHub repository for nearly five years; the exposure potentially granted access to data for 296,019 customers [8]. Samsung suffered a source code leak in 2023 affecting its Galaxy App Store, Samsung Pass, and other core Android applications [9]. Twitch saw 125 gigabytes of its entire source code history since 2019 leak publicly in October 2021 [10]. GitGuardian's 2025 State of Secrets Sprawl report documented <strong>23.8 million new secrets committed to public GitHub repositories in a single year</strong> — a 25% year-on-year increase — with 70% of secrets leaked in 2022 still valid and exploitable as of 2025 [11].</p>
+
+<p>This white paper is written for security engineers, engineering managers, and architects at software companies who need to understand what GitHub's security platform can do — and, critically, what it costs and which plan it requires. We walk through every major security capability GitHub provides, from authentication hardening and access control to secret scanning, code analysis, supply chain protection, code signing, and audit logging. For each capability, we explain the problem it solves, how it works, and which GitHub plan makes it available. We close with a comprehensive feature-plan-cost summary table and a set of prioritised recommendations for teams at every stage of their security maturity journey.</p>
+
+<!-- ============================================================ -->
+<!-- INTRODUCTION -->
+<!-- ============================================================ -->
+<h2 id="intro">2. Introduction: The Repository as an Attack Surface</h2>
+
+<h3>2.1 The Scale of the Exposure</h3>
+<p>GitHub is the world's largest software development platform, hosting over 420 million repositories and serving more than 100 million developers as of 2025 [12]. For most software organisations, GitHub is not merely a version control system — it is the operational backbone of the entire development lifecycle: where code lives, where CI/CD pipelines are defined, where secrets are (too often) accidentally committed, where access credentials are stored as repository secrets, and where the intellectual property of the entire company sits in a single, internet-accessible system.</p>
+
+<p>This concentration of value makes GitHub an extraordinarily attractive target. A single compromised developer account with write access to a critical repository can mean anything from injected backdoors and stolen credentials to complete operational shutdown. The 2023 SLSA (Supply chain Levels for Software Artifacts) report found that <strong>62% of organisations had experienced at least one software supply chain security incident in the prior 12 months</strong>, and the overwhelming majority involved compromised source control systems [13]. As organisations adopt AI-assisted coding tools — and the pace of commit activity accelerates — the attack surface grows proportionally.</p>
+
+<div class="callout"><strong>The cost of inaction:</strong> IBM's Cost of a Data Breach Report 2024 found the average cost of a data breach involving software supply chain compromise to be <strong>$4.88 million USD</strong>, up 10% from the prior year. For software companies, where source code IS the product, the reputational damage typically exceeds the direct financial cost by an order of magnitude [14].</div>
+
+<h3>2.2 The Dual Problem: Insider Risk and External Threat</h3>
+<p>GitHub security incidents originate from two distinct threat vectors, and any effective security programme must address both. The first is the <strong>external attacker</strong>: credential theft via phishing, social engineering, token exfiltration through CI/CD provider compromise, or exploitation of overly-permissive OAuth applications. The Dropbox and CircleCI breaches are canonical examples of this vector — attackers never needed to bypass GitHub's infrastructure directly; they stole the credentials that legitimate developers used to authenticate.</p>
+
+<p>The second vector is <strong>accidental insider risk</strong>: the developer who commits a production database connection string to a private repository (and sometimes accidentally makes it public), the engineer who hard-codes an API key in a test fixture, or the contractor who pushes internal code to a personal public fork. Toyota's five-year credential exposure and the countless incidents logged by GitGuardian are products of this vector. No malice required — only a moment of inattention, a misunderstood <code>.gitignore</code>, or a repository mistakenly switched from private to public.</p>
+
+<h3>2.3 GitHub's Security Architecture: A Layered Approach</h3>
+<p>GitHub's response to these threats is a defence-in-depth security model that operates across five distinct layers, each addressing a different part of the risk surface. The diagram below illustrates how these layers interact — from the outermost identity and compliance controls that govern who can access the platform, through access control, code-level scanning, and supply chain protection, down to the audit and monitoring capabilities that provide visibility across all the other layers.</p>
+
+<div class="dod-wrap">
+  <div class="dod-row" style="background:#0d1117">
+    <div class="dod-label" style="background:#0d1117"><span style="font-size:1.3rem">🔐</span> <div><div>Layer 5 · Identity &amp; Compliance</div><small>Who can access the platform</small></div></div>
+    <div class="dod-features" style="background:rgba(255,255,255,.04)">
+      <span class="dod-tag">SAML SSO</span><span class="dod-tag">Enterprise Managed Users</span><span class="dod-tag">SCIM Provisioning</span><span class="dod-tag">IP Allowlist</span><span class="dod-tag">2FA / MFA Enforcement</span><span class="dod-tag">Audit Log Streaming</span>
+    </div>
+  </div>
+  <div class="dod-row" style="background:#1a3a5c">
+    <div class="dod-label" style="background:#1a3a5c"><span style="font-size:1.3rem">🛡️</span> <div><div>Layer 4 · Access Control</div><small>What can be done once inside</small></div></div>
+    <div class="dod-features" style="background:rgba(255,255,255,.06)">
+      <span class="dod-tag">Branch Protection Rules</span><span class="dod-tag">Repository Rulesets</span><span class="dod-tag">CODEOWNERS</span><span class="dod-tag">Required Reviews</span><span class="dod-tag">Environment Protection</span><span class="dod-tag">Fine-grained PATs</span>
+    </div>
+  </div>
+  <div class="dod-row" style="background:#7a1a0a">
+    <div class="dod-label" style="background:#7a1a0a"><span style="font-size:1.3rem">🔍</span> <div><div>Layer 3 · Code &amp; Secret Scanning</div><small>What is safe to commit and merge</small></div></div>
+    <div class="dod-features" style="background:rgba(255,255,255,.06)">
+      <span class="dod-tag">Secret Scanning</span><span class="dod-tag">Push Protection</span><span class="dod-tag">CodeQL Analysis</span><span class="dod-tag">Third-party SAST (SARIF)</span><span class="dod-tag">Copilot Autofix</span><span class="dod-tag">Custom Patterns</span>
+    </div>
+  </div>
+  <div class="dod-row" style="background:#1a5c3a">
+    <div class="dod-label" style="background:#1a5c3a"><span style="font-size:1.3rem">📦</span> <div><div>Layer 2 · Supply Chain</div><small>What third-party code is safe to use</small></div></div>
+    <div class="dod-features" style="background:rgba(255,255,255,.06)">
+      <span class="dod-tag">Dependabot Alerts</span><span class="dod-tag">Dependabot Updates</span><span class="dod-tag">Dependency Review</span><span class="dod-tag">SBOM Export</span><span class="dod-tag">Artifact Attestations</span><span class="dod-tag">Dependency Graph</span>
+    </div>
+  </div>
+  <div class="dod-row" style="background:#255080">
+    <div class="dod-label" style="background:#255080"><span style="font-size:1.3rem">✍️</span> <div><div>Layer 1 · Integrity &amp; Monitoring</div><small>Was the code tampered with?</small></div></div>
+    <div class="dod-features" style="background:rgba(255,255,255,.06)">
+      <span class="dod-tag">Signed Commits (GPG/SSH)</span><span class="dod-tag">Artifact Attestations</span><span class="dod-tag">Audit Log</span><span class="dod-tag">Security Overview</span><span class="dod-tag">Security Advisories</span><span class="dod-tag">Private Vuln Reporting</span>
+    </div>
+  </div>
+</div>
+<p style="font-size:.75rem;color:#888;font-style:italic;margin:-12px 0 20px">Figure 1 — GitHub's five-layer defence-in-depth security model. Each layer addresses a distinct part of the risk surface.</p>
+
+<p>The following sections address each layer in depth, explaining the threats each one addresses, the mechanisms GitHub provides to counter them, and the plan tier required to access each capability. We begin at the outer perimeter — identity and authentication — and work inward toward the code itself.</p>
+
+<!-- ============================================================ -->
+<!-- AUTHENTICATION -->
+<!-- ============================================================ -->
+<h2 id="auth">3.1 Identity &amp; Authentication</h2>
+
+<h3>The Problem: Compromised Accounts Are the #1 Entry Vector</h3>
+<p>The overwhelming majority of GitHub-related breaches begin not with a sophisticated zero-day exploit but with a compromised account. Phishing campaigns specifically targeting software developers, social engineering to extract one-time passcodes, and the mass exfiltration of GitHub OAuth tokens from CI/CD providers have become industrialised. The Dropbox breach (130 repositories stolen) used phishing to harvest GitHub credentials [3]. The CircleCI incident exposed GitHub tokens stored on the platform [6]. The Microsoft breach attributed to Lapsus$ in 2022 began with compromised employee accounts with access to GitHub repositories [15].</p>
+
+<p>Password-only authentication is effectively dead as a meaningful security control. A credential listed in any of the hundreds of publicly available breach databases — and GitHub's own research suggests that <strong>over 1 in 8 developers reuse passwords across their GitHub account and other compromised services</strong> — provides an attacker with direct repository write access. From there, supply chain attacks become trivially easy.</p>
+
+<div class="callout"><strong>Dropbox, November 2022:</strong> Attackers used a phishing page mimicking CircleCI to steal employee GitHub credentials, including TOTP codes, giving them the ability to authenticate as the victim in real time. The attack succeeded because employees had not enrolled hardware security keys — the one 2FA method that is phishing-resistant. 130 GitHub repositories were exfiltrated before the breach was detected [3].</div>
+
+<h3>GitHub's Authentication Capabilities</h3>
+<div class="tool-grid">
+  <div class="tool-card">
+    <div class="tool-name">Two-Factor Authentication (2FA) <span class="plan plan-free">Free</span></div>
+    <div class="tool-tags"><span class="tag free">All Plans</span></div>
+    <p>GitHub supports TOTP authenticator apps, SMS (limited regions), hardware security keys (FIDO2/WebAuthn — the phishing-resistant option), and the GitHub Mobile app as 2FA methods. Organisation owners and enterprise administrators can <strong>require</strong> 2FA for all members. Since end-2023, GitHub mandates 2FA for all accounts that contribute code to repositories on GitHub.com [16].</p>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name">Hardware Security Keys (Passkeys) <span class="plan plan-free">Free</span></div>
+    <div class="tool-tags"><span class="tag free">All Plans</span></div>
+    <p>FIDO2/WebAuthn hardware keys (YubiKey, Google Titan, etc.) and device-bound passkeys are the only truly phishing-resistant 2FA method. Unlike TOTP codes, a hardware key or passkey cannot be intercepted via a real-time phishing proxy — it cryptographically binds authentication to the legitimate domain. Every organisation that suffered a 2FA bypass attack (Dropbox, Twitch) was using TOTP, not hardware keys [16][17].</p>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name">SAML Single Sign-On (SSO) <span class="plan plan-ent">Enterprise</span></div>
+    <div class="tool-tags"><span class="tag ent">Enterprise Cloud</span></div>
+    <p>Centralises authentication through your corporate identity provider (Okta, Azure AD/Entra ID, OneLogin, Google Workspace). All GitHub access flows through the IdP, enabling centralised MFA enforcement, conditional access policies, and — critically — instant account deprovisioning when an employee leaves the company. Without SAML SSO, a departing employee's PATs and SSH keys may remain valid indefinitely [18].</p>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name">Enterprise Managed Users (EMU) <span class="plan plan-ent">Enterprise</span></div>
+    <div class="tool-tags"><span class="tag ent">Enterprise Cloud</span></div>
+    <p>The strictest identity model GitHub offers: user accounts are provisioned and controlled entirely by the enterprise's identity provider via SCIM. EMU users cannot create personal repositories, cannot interact with public repositories outside the enterprise, and are deprovisioned automatically when removed from the IdP. Designed for regulated industries (financial services, healthcare) where data residency and account control are mandatory [18][19].</p>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name">Fine-grained Personal Access Tokens <span class="plan plan-free">Free</span></div>
+    <div class="tool-tags"><span class="tag free">All Plans</span></div>
+    <p>Unlike classic PATs (which are effectively all-or-nothing bearer tokens for the entire account), fine-grained PATs can be scoped to specific repositories, specific permission levels, and specific expiration dates. Organisation owners can require approval for fine-grained PAT creation and set maximum token lifetimes — dramatically reducing the blast radius of a stolen token [20].</p>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name">SCIM Automatic Provisioning <span class="plan plan-ent">Enterprise</span></div>
+    <div class="tool-tags"><span class="tag ent">Enterprise Cloud</span></div>
+    <p>System for Cross-domain Identity Management (SCIM) automates the provisioning and deprovisioning of GitHub organisation memberships from the corporate identity provider. When an employee's IdP account is deactivated, SCIM propagates the deactivation to GitHub automatically — eliminating the "ghost account" problem where former employees retain access to repositories for months after departing [18].</p>
+  </div>
+</div>
+
+<div class="gh-banner">
+  <h4>🔐 Authentication: The Foundation of Everything Else</h4>
+  <p>No security control downstream of authentication is meaningful if an attacker can impersonate a legitimate user. The single highest-ROI action any organisation can take is to require hardware security keys or passkeys for all developers with write access to production repositories. The Dropbox attack — 130 repositories stolen — would have been prevented by this one control. TOTP is better than nothing; a hardware key is categorically better than TOTP. SAML SSO with a corporate IdP adds the critical capability of instant, centralised deprovisioning — the control that prevents departed employees from retaining indefinite repository access.</p>
+</div>
+
+<!-- ============================================================ -->
+<!-- ACCESS CONTROL -->
+<!-- ============================================================ -->
+<h2 id="access">3.2 Authorization &amp; Access Control</h2>
+
+<h3>The Problem: Lateral Movement and Over-Privileged Access</h3>
+<p>Authentication establishes who you are. Authorization determines what you are allowed to do. In the context of GitHub, poor authorization hygiene typically manifests in one of three ways: <strong>over-privileged accounts</strong> (developers with admin access to repositories they do not need to modify), <strong>stale access</strong> (contractors and former employees with persistent access long after their engagement ended), and <strong>inadequate review gates</strong> (code reaching production branches without sufficient review, enabling malicious or negligent changes to bypass human oversight).</p>
+
+<p>The Uber breach of September 2022 illustrates how over-privileged access enables lateral movement. After the attacker gained access via MFA fatigue, they found <strong>PowerShell scripts containing hard-coded administrator credentials for internal systems in GitHub repositories</strong>. A single compromised developer account became the entry point for complete internal infrastructure access because access to GitHub was not scoped to the minimum required [21]. The principle of least privilege applies to GitHub roles no less than to IAM policies in cloud environments.</p>
+
+<h3>GitHub's Access Control Hierarchy</h3>
+<p>GitHub's permission model is hierarchical. Understanding this structure is essential for implementing least-privilege access at the right layer:</p>
+
+<div class="hierarchy">
+  <div class="hier-row"><div class="hier-box l0"><span class="hier-icon">🏢</span><div><div class="hier-name">Enterprise Account</div><div class="hier-desc">Owners control enterprise-wide policies, SSO, billing, and compliance settings</div></div></div></div>
+  <div class="hier-row"><div class="hier-indent"></div><div class="hier-box l1"><span class="hier-icon">🏛️</span><div><div class="hier-name">Organization</div><div class="hier-desc">Members, Outside Collaborators; Owner / Member / Moderator / Billing Manager roles</div></div></div></div>
+  <div class="hier-row"><div class="hier-indent"></div><div class="hier-indent"></div><div class="hier-box l2"><span class="hier-icon">👥</span><div><div class="hier-name">Team</div><div class="hier-desc">Groups within an org; can be granted repository access at specific permission levels</div></div></div></div>
+  <div class="hier-row"><div class="hier-indent"></div><div class="hier-indent"></div><div class="hier-indent"></div><div class="hier-box l3"><span class="hier-icon">📁</span><div><div class="hier-name">Repository</div><div class="hier-desc">Read / Triage / Write / Maintain / Admin roles per user or team</div></div></div></div>
+  <div class="hier-row"><div class="hier-indent"></div><div class="hier-indent"></div><div class="hier-indent"></div><div class="hier-indent"></div><div class="hier-box l4"><span class="hier-icon">🌿</span><div><div class="hier-name">Branch / Ruleset</div><div class="hier-desc">Protection rules controlling who can push, merge, or bypass review requirements</div></div></div></div>
+  <div class="hier-row"><div class="hier-indent"></div><div class="hier-indent"></div><div class="hier-indent"></div><div class="hier-indent"></div><div class="hier-indent"></div><div class="hier-box l5"><span class="hier-icon">🚀</span><div><div class="hier-name">Deployment Environment</div><div class="hier-desc">Required reviewers, wait timers, and deployment branch restrictions for sensitive targets</div></div></div></div>
+</div>
+<p style="font-size:.75rem;color:#888;font-style:italic;margin:-12px 0 20px">Figure 2 — GitHub's permission hierarchy. Each level can independently restrict what is permitted below it.</p>
+
+<div class="tool-grid">
+  <div class="tool-card">
+    <div class="tool-name">Branch Protection Rules / Rulesets <span class="plan plan-free">Free</span></div>
+    <div class="tool-tags"><span class="tag free">All Plans</span><span class="tag team">Enhanced in Team</span></div>
+    <p>Controls what can happen to a branch: require pull request reviews before merging, require specific status checks to pass, restrict who can push directly, disallow force pushes and deletions. Repository <strong>Rulesets</strong> (the modern replacement for branch protection) allow rule targeting by branch patterns, and can be applied across all repositories in an organization from a single configuration [22].</p>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name">CODEOWNERS <span class="plan plan-free">Free</span></div>
+    <div class="tool-tags"><span class="tag free">All Plans</span></div>
+    <p>A <code>CODEOWNERS</code> file maps directory paths and file patterns to the GitHub users or teams that own them. When code in a <code>CODEOWNERS</code>-controlled path is changed in a pull request, the owners are automatically requested for review. Combined with required code-owner reviews in branch protection, this ensures that sensitive code paths (e.g., authentication logic, payment processing) can never be merged without approval from the designated security-aware team members [22].</p>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name">Required Pull Request Reviews <span class="plan plan-team">Team</span></div>
+    <div class="tool-tags"><span class="tag team">Team &amp; Enterprise</span></div>
+    <p>Requires a configurable number of approving reviews before a pull request can be merged into a protected branch. Supports dismissing stale reviews when new commits are pushed, and requiring review from code owners specifically. The foundational human-in-the-loop control for code quality and security review [22].</p>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name">Environment Protection Rules <span class="plan plan-free">Free</span><span class="plan plan-ent">Enhanced</span></div>
+    <div class="tool-tags"><span class="tag free">Free (basic)</span><span class="tag ent">Enterprise (advanced)</span></div>
+    <p>Deployment environments (e.g., <em>production</em>, <em>staging</em>) can require specific reviewers to approve deployment, enforce wait timers, and restrict which branches can deploy to them. Enterprise plans add custom deployment protection rules via webhooks and GitHub Apps, enabling integration with change management systems (ServiceNow, Jira) to enforce change approval before deployment [23].</p>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name">Required Workflows <span class="plan plan-ent">Enterprise</span></div>
+    <div class="tool-tags"><span class="tag ent">Enterprise Cloud</span></div>
+    <p>Enterprise administrators can require specific GitHub Actions workflows to run and succeed across all repositories in an organization — regardless of whether individual repositories define them. This enables centralized enforcement of security scans (SAST, secret scanning, SCA) as a condition of merge, without relying on per-repository configuration [23].</p>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name">IP Allowlist <span class="plan plan-ent">Enterprise</span></div>
+    <div class="tool-tags"><span class="tag ent">Enterprise Cloud</span></div>
+    <p>Restricts access to an organization's GitHub resources to specific IP address ranges or CIDR blocks. When enabled, web browser access, API calls, and Git operations from non-allowlisted IPs are rejected even for authenticated users. The primary control for preventing access from compromised home networks or unmanaged devices [18].</p>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECRET SCANNING -->
+<!-- ============================================================ -->
+<h2 id="secrets">3.3 Secret Scanning &amp; Push Protection</h2>
+
+<h3>The Problem: Credentials Living in Version Control</h3>
+<p>Of all the security problems that GitHub's platform addresses, secret leakage into version control is simultaneously the most preventable and the most catastrophically exploited. The mechanics are simple: a developer commits an AWS access key, a Stripe API token, a database connection string, or an SSH private key into a repository. In the private repository case, the secret is exposed to anyone with read access. In the public repository case — or whenever a private repository is inadvertently made public — it is exposed to the entire internet within seconds.</p>
+
+<p>Automated bots continuously scan GitHub for credential patterns. The window between a secret being pushed to a public repository and that secret being discovered and exploited can be <strong>measured in seconds, not minutes</strong>. GitGuardian's analysis found that 45% of secrets discovered in public repositories were exploited within one hour of being committed [11]. Toyota's five-year credential exposure is the outlier in terms of duration; in the typical case, the clock starts ticking the moment the git push command completes.</p>
+
+<p>The problem is aggravated by two structural factors. First, git history is permanent by design: even if a developer removes the secret in a subsequent commit, the credential remains accessible in the repository history, in clones, in forks, and in any CI/CD system that has checked out the code. A <code>git rm</code> does not solve a secret leak; only credential rotation does. Second, the proliferation of AI coding assistants has introduced a new vector: AI-generated code occasionally includes test API keys and example credentials that developers fail to remove before committing.</p>
+
+<div class="callout"><strong>Toyota, December 2022:</strong> An AWS access key was accidentally published in a public GitHub repository by a contractor and remained there for <strong>four years and ten months</strong>. The key potentially allowed access to a server containing data for 296,019 customers, including vehicle location data and customer IDs. Toyota was notified by a security researcher. The key was revoked only after the public disclosure [8].</div>
+
+<div class="callout"><strong>CircleCI, January 2023:</strong> Attackers gained access to CircleCI's internal systems and exfiltrated GitHub OAuth tokens, personal access tokens, and other secrets stored by customer CI/CD pipelines. CircleCI issued an emergency advisory requiring customers to rotate all secrets immediately. Thousands of engineering teams were affected [6].</div>
+
+<h3>GitHub's Secret Scanning Capabilities</h3>
+<div class="tool-grid">
+  <div class="tool-card">
+    <div class="tool-name">Secret Scanning — Public Repos <span class="plan plan-free">Free</span></div>
+    <div class="tool-tags"><span class="tag pub">Public Repos</span><span class="tag free">Free</span></div>
+    <p>GitHub automatically scans all public repositories for <strong>over 200 secret patterns</strong> from partners including AWS, Azure, Google Cloud, Stripe, Twilio, Slack, and many more. When a match is detected, GitHub notifies both the repository owner <em>and</em> the affected service provider (who can immediately revoke the compromised credential). No configuration required — active by default on all public repositories [24].</p>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name">Secret Scanning — Private Repos <span class="plan plan-ghas">GHAS</span></div>
+    <div class="tool-tags"><span class="tag ghas">GitHub Advanced Security</span></div>
+    <p>Extends secret scanning to private and internal repositories. Scans the entire git history when first enabled (not just new commits), surfaces findings in the Security tab, and supports alert management workflows with status tracking. Critical for organisations where the assumption "it's private, so it's fine" has historically justified skipping secret scanning entirely [24].</p>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name">Push Protection — Public Repos <span class="plan plan-free">Free</span></div>
+    <div class="tool-tags"><span class="tag pub">Public Repos</span><span class="tag free">Free (since 2023)</span></div>
+    <p>Push protection is a fundamentally different control from scanning: instead of detecting secrets after they have been committed, it <strong>blocks the push at the client</strong> when a known secret pattern is detected. The developer is prompted to remove the secret before the push can proceed. GitHub made push protection free for all public repositories in 2023 [24][25].</p>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name">Push Protection — Private Repos <span class="plan plan-ghas">GHAS</span></div>
+    <div class="tool-tags"><span class="tag ghas">GitHub Advanced Security</span></div>
+    <p>Extends push protection to private and internal repositories. Includes the ability to require organisation administrator approval for bypasses (developers cannot simply dismiss the warning and push anyway). Push protection combined with required bypass approval is the strongest preventive control available for secret leakage in private codebases [24][25].</p>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name">Secret Validity Checking <span class="plan plan-ghas">GHAS</span></div>
+    <div class="tool-tags"><span class="tag ghas">GitHub Advanced Security</span></div>
+    <p>For supported secret types (AWS IAM, GitHub PATs, Stripe API keys, and others), GitHub actively validates whether a discovered secret is still valid against the issuing service. A secret flagged as "Active" is an immediate remediation priority; one flagged as "Inactive" has already been revoked. This triage capability prevents teams from spending time rotating credentials that have already been invalidated [24].</p>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name">Custom Secret Patterns <span class="plan plan-ghas">GHAS</span></div>
+    <div class="tool-tags"><span class="tag ghas">GitHub Advanced Security</span></div>
+    <p>Organisations can define custom regex patterns for internal token formats that GitHub's built-in library does not recognise — internal API keys, proprietary authentication tokens, on-premises service credentials. Custom patterns can be defined at the repository or organisation level and apply to both historical scanning and push protection [24].</p>
+  </div>
+</div>
+
+<div class="gh-banner">
+  <h4>🔑 The Push Protection Priority: Prevent, Don't Just Detect</h4>
+  <p>There is a fundamental asymmetry between detecting a secret after it has been committed and preventing it from being committed in the first place. Once a secret is in git history, remediation requires credential rotation (not code deletion), audit of all systems that might have used the credential, and investigation of any malicious activity that may have occurred during the exposure window. Push protection collapses all of that into a two-second developer prompt. Every organisation with private repositories should have GHAS push protection enabled. The prevention cost is near-zero; the remediation cost of a single credential breach regularly exceeds hundreds of thousands of dollars.</p>
+</div>
+
+<!-- ============================================================ -->
+<!-- CODE SCANNING -->
+<!-- ============================================================ -->
+<h2 id="codescan">3.4 Code Scanning &amp; Static Analysis</h2>
+
+<h3>The Problem: Vulnerabilities in the Code You Write</h3>
+<p>Secret scanning and dependency security protect against credentials that escape and vulnerabilities imported from third-party libraries. Code scanning addresses the orthogonal problem: security vulnerabilities in the <em>first-party code</em> that your engineers write every day. SQL injection, cross-site scripting, path traversal, insecure deserialisation, authentication bypasses, and race conditions do not originate from npm or PyPI — they originate from the pull request your backend team merged last Thursday.</p>
+
+<p>The conventional wisdom for years was that static analysis tools were too noisy to be useful: industry benchmarks showed false-positive rates of 68–78% for legacy SAST tools, and many engineering teams reached the rational conclusion that drowning in spurious alerts was worse than having no tool at all. GitHub's approach with CodeQL was to build a semantic analysis engine that reasons about code rather than pattern-matching it — treating code as data and using a Datalog-based query language to express vulnerability classes that involve multi-step data flow, cross-file analysis, and runtime reachability reasoning. The result is meaningfully lower false-positive rates and the ability to find vulnerability classes (like IDOR, path-sensitive injection, and complex authorisation logic flaws) that traditional regex-based SAST simply cannot express.</p>
+
+<div class="callout blue"><strong>How CodeQL works:</strong> CodeQL converts source code into a relational database, then executes queries against that database to find security vulnerabilities. A query for SQL injection, for example, traces every data flow path from user-controlled inputs (HTTP parameters, headers, cookies) through the application to database query sinks, filtering out paths where adequate sanitisation is applied. Because it reasons about the program's semantics rather than its syntax, it can find injection vulnerabilities that span multiple function calls and files — bugs that a grep-based scanner would never find [26].</div>
+
+<h3>GitHub's Code Scanning Capabilities</h3>
+<div class="tool-grid">
+  <div class="tool-card">
+    <div class="tool-name">CodeQL — Public Repos <span class="plan plan-free">Free</span></div>
+    <div class="tool-tags"><span class="tag pub">Public Repos</span><span class="tag free">Free</span></div>
+    <p>GitHub provides free CodeQL analysis for all public repositories via GitHub Actions. Supports JavaScript/TypeScript, Python, Java/Kotlin, C/C++, C#, Go, Ruby, Swift, and Rust. Default setup requires zero configuration — GitHub automatically detects the language and runs the appropriate query suite. Findings appear in the Security tab as code scanning alerts with file paths, line numbers, and remediation guidance [26].</p>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name">CodeQL — Private Repos <span class="plan plan-ghas">GHAS</span></div>
+    <div class="tool-tags"><span class="tag ghas">GitHub Advanced Security</span></div>
+    <p>Extends CodeQL analysis to private and internal repositories. The same semantic analysis engine available for public repos, now applied to proprietary codebases. Supports both Default Setup (zero-config) and Advanced Setup (custom CodeQL queries, customised query suites, expanded coverage). Findings are surfaced in the Security tab and can be integrated with issue trackers via the API [26].</p>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name">Third-party SAST via SARIF <span class="plan plan-ghas">GHAS</span></div>
+    <div class="tool-tags"><span class="tag ghas">GitHub Advanced Security</span></div>
+    <p>GitHub accepts Static Analysis Results Interchange Format (SARIF) uploads from any SAST tool, displaying third-party findings (from Semgrep, Checkmarx, Veracode, Snyk Code, and others) alongside CodeQL results in the same Security tab. This allows organisations to use their existing SAST toolchain while benefiting from GitHub's unified alert management, status tracking, and PR-level annotations [27].</p>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name">Copilot Autofix <span class="plan plan-ghas">GHAS + Copilot</span></div>
+    <div class="tool-tags"><span class="tag ghas">GHAS</span></div>
+    <p>When a code scanning alert is detected in a pull request, Copilot Autofix generates an AI-powered code fix and presents it as a suggested change directly in the PR. The developer can review and apply the fix with a single click. Benchmarks show <strong>88% accuracy with a 5% false-positive rate</strong>, and Copilot Autofix reduces the mean time to remediate code scanning findings by an average of 3 days [28].</p>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name">Custom CodeQL Queries <span class="plan plan-ghas">GHAS</span></div>
+    <div class="tool-tags"><span class="tag ghas">GitHub Advanced Security</span></div>
+    <p>Security engineers can write custom CodeQL queries targeting application-specific vulnerability patterns — proprietary authentication logic, custom framework-specific injection sinks, organisation-specific coding anti-patterns. Custom query suites can be published to a central repository and consumed by all repositories in the organisation, enabling the AppSec team's knowledge to scale across the entire engineering organisation [26][27].</p>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name">Security Campaigns <span class="plan plan-ghas">GHAS</span></div>
+    <div class="tool-tags"><span class="tag ghas">GitHub Advanced Security</span></div>
+    <p>Security campaigns allow AppSec teams to create organisation-wide remediation initiatives — grouping related code scanning alerts (e.g., all XSS findings across 40 repositories), assigning them to engineering teams, and tracking remediation progress through a campaign dashboard. Transforms the traditionally fragmented vulnerability management workflow into a coordinated, measurable programme [28].</p>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SUPPLY CHAIN -->
+<!-- ============================================================ -->
+<h2 id="supply">3.5 Supply Chain &amp; Dependency Security</h2>
+
+<h3>The Problem: You Did Not Write Most of Your Code</h3>
+<p>Modern software applications are 80–90% open-source dependencies [29]. Every <code>npm install</code>, <code>pip install</code>, or <code>go get</code> imports not just the requested package but its entire transitive dependency tree, potentially consisting of hundreds of packages written by individuals with widely varying security practices and governance models. This creates two distinct and increasingly dangerous problem categories.</p>
+
+<p>The first is <strong>known vulnerabilities in dependencies</strong>: a CVE is disclosed for a library you depend on, and you need to know about it, assess its severity in your context, and update. This is the problem SCA tools have addressed for years, and GitHub's Dependabot handles it well. The second is more insidious: <strong>intentional malice in the dependency supply chain</strong>. Supply chain attacks — where attackers inject malicious code into legitimate packages through account hijacking, typosquatting, or dependency confusion — have accelerated dramatically. The XZ Utils backdoor in 2024, a multi-year social engineering campaign that embedded a cryptographic backdoor in a compression library present in millions of Linux systems, demonstrated that even exhaustively reviewed open-source projects are not immune [30].</p>
+
+<div class="callout"><strong>SolarWinds, December 2020:</strong> The definitive supply chain attack of the decade. Attackers compromised SolarWinds' build pipeline to inject malicious code into Orion software updates, creating a backdoor that was cryptographically signed by SolarWinds and shipped to 18,000 organisations. The attack was not a dependency vulnerability — it was a deliberate, targeted compromise of the software build and distribution chain. It triggered the executive order on improving US government cybersecurity and permanently changed how the industry thinks about supply chain integrity [1][2].</div>
+
+<h3>The DevSecOps Pipeline: Where GitHub Security Features Activate</h3>
+<div class="pipeline">
+  <div class="pipe-stage norm"><div class="pipe-icon">📋</div><span class="pipe-title">Plan</span><div class="pipe-tools">Security Policies<br>Vuln Reporting</div></div>
+  <div class="pipe-stage sec"><div class="pipe-icon">💻</div><span class="pipe-title">Code</span><div class="pipe-tools">Push Protection<br>Signed Commits<br>Fine-grained PATs</div></div>
+  <div class="pipe-stage sec"><div class="pipe-icon">🔀</div><span class="pipe-title">Pull Request</span><div class="pipe-tools">Code Scanning<br>Dep. Review<br>CODEOWNERS</div></div>
+  <div class="pipe-stage gn"><div class="pipe-icon">🏗️</div><span class="pipe-title">Build</span><div class="pipe-tools">Dependabot<br>SBOM Export<br>Secret Scanning</div></div>
+  <div class="pipe-stage gn"><div class="pipe-icon">🚀</div><span class="pipe-title">Release</span><div class="pipe-tools">Artifact Attestation<br>Environment Rules<br>Required Workflows</div></div>
+  <div class="pipe-stage norm"><div class="pipe-icon">📡</div><span class="pipe-title">Monitor</span><div class="pipe-tools">Audit Log<br>Security Overview<br>Dependabot Alerts</div></div>
+</div>
+<p style="font-size:.75rem;color:#888;font-style:italic;margin:-12px 0 20px">Figure 3 — GitHub security features mapped to DevSecOps pipeline stages. Orange = code integrity controls. Green = supply chain and release controls.</p>
+
+<div class="tool-grid">
+  <div class="tool-card">
+    <div class="tool-name">Dependabot Alerts <span class="plan plan-free">Free</span></div>
+    <div class="tool-tags"><span class="tag free">All Plans — All Repos</span></div>
+    <p>GitHub's dependency graph tracks all direct and transitive dependencies for 10+ language ecosystems (npm, pip, Maven, Gradle, NuGet, RubyGems, Go modules, Cargo, Composer, and more). When a new CVE is published to the GitHub Advisory Database, Dependabot automatically creates a security alert for every affected repository — with severity, CVE ID, affected versions, and patched versions [31].</p>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name">Dependabot Security Updates <span class="plan plan-free">Free</span></div>
+    <div class="tool-tags"><span class="tag free">All Plans — All Repos</span></div>
+    <p>Automatically opens pull requests to upgrade vulnerable dependencies to the minimum non-vulnerable version. The PR includes a changelog summary, compatibility score, and links to the relevant CVE advisory. No engineering time required to create the fix — only to review and merge it. One of the highest-ROI free security controls on GitHub [31].</p>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name">Dependabot Version Updates <span class="plan plan-free">Free</span></div>
+    <div class="tool-tags"><span class="tag free">All Plans — All Repos</span></div>
+    <p>Configurable via a <code>dependabot.yml</code> file, version updates proactively keep dependencies current — not just patching CVEs, but updating to the latest stable versions on a schedule. Keeping dependencies current reduces the blast radius when new CVEs are disclosed (a dependency that is one version behind is easier to update than one that is 18 months behind) [31].</p>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name">Dependency Review <span class="plan plan-free">Free (public)</span><span class="plan plan-ghas">GHAS (private)</span></div>
+    <div class="tool-tags"><span class="tag pub">Free (public repos)</span><span class="tag ghas">GHAS (private repos)</span></div>
+    <p>The dependency review action analyses every pull request that changes dependency manifest files, surfacing any newly introduced vulnerable dependencies <em>before the code is merged</em>. Unlike Dependabot alerts (which notify after a dependency is already in the repo), dependency review blocks the introduction of a vulnerable dependency at the PR stage, keeping the vulnerability out of the default branch entirely [32].</p>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name">SBOM Export <span class="plan plan-free">Free</span></div>
+    <div class="tool-tags"><span class="tag free">All Plans — All Repos</span></div>
+    <p>GitHub generates a Software Bill of Materials (SBOM) in SPDX or CycloneDX format for any repository via the API or UI. SBOMs are now a regulatory requirement in many contexts (US Executive Order 14028, EU CRA) — they provide a machine-readable inventory of all software components, enabling automated CVE correlation and compliance auditing [33].</p>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name">Artifact Attestations <span class="plan plan-free">Free</span></div>
+    <div class="tool-tags"><span class="tag free">All Plans (via GitHub Actions)</span></div>
+    <p>GitHub Actions workflows can generate cryptographically signed attestations for build artefacts using the Sigstore framework. An attestation cryptographically proves that a specific artefact (container image, binary, package) was produced by a specific workflow at a specific commit. Consumers can verify the attestation before deploying, ensuring the artefact was not tampered with after the build [34].</p>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- CODE SIGNING -->
+<!-- ============================================================ -->
+<h2 id="signing">3.6 Code Signing &amp; Commit Integrity</h2>
+
+<h3>The Problem: Can You Trust That a Commit Was Made by Its Author?</h3>
+<p>A GitHub commit carries a name and email address — but these fields are trivially forgeable. Any developer can configure their local git client with any email address and create commits that appear to originate from anyone. In an organisation where branch protection rules allow direct pushes from trusted users, an attacker who can impersonate a trusted developer's git identity could potentially bypass certain controls. More practically, commit identity verification provides an auditable chain of custody for code changes — when a security incident is investigated months later, signed commits provide cryptographic proof of who authored what, when.</p>
+
+<p>The SolarWinds attack is again instructive: one reason the attack was so difficult to detect was that the malicious code was built and signed using SolarWinds' legitimate build infrastructure and code signing certificates. Supply chain integrity controls — commit signing, build provenance attestations, and artifact signing — are the technical controls that would make future SolarWinds-style attacks detectable and, in some architectures, preventable.</p>
+
+<div class="tool-grid">
+  <div class="tool-card">
+    <div class="tool-name">GPG Commit Signing <span class="plan plan-free">Free</span></div>
+    <div class="tool-tags"><span class="tag free">All Plans</span></div>
+    <p>Developers can sign commits and tags with GPG keys, and GitHub displays a <strong>Verified</strong> badge on signed commits. The GPG key is linked to the developer's GitHub account and email address, providing cryptographic proof that the commit was made by someone in possession of the corresponding private key. When combined with required signed commits in branch protection, this ensures all changes on a branch are verifiably authored [35].</p>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name">SSH Commit Signing <span class="plan plan-free">Free</span></div>
+    <div class="tool-tags"><span class="tag free">All Plans</span></div>
+    <p>GitHub added support for SSH key-based commit signing in 2022, allowing developers to use the same SSH key they authenticate with to also sign commits — eliminating the need for a separate GPG key. SSH signing is simpler to set up and maintain than GPG, and is now the preferred approach for new setups [35].</p>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name">Vigilant Mode <span class="plan plan-free">Free</span></div>
+    <div class="tool-tags"><span class="tag free">All Plans</span></div>
+    <p>When a developer enables Vigilant Mode, GitHub marks all their unsigned commits as <strong>Unverified</strong> rather than displaying no badge at all. This makes it immediately visible in the commit history when any of their commits lacks a valid signature — making the absence of a signature a visible signal rather than the default invisible state [35].</p>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name">Required Signed Commits <span class="plan plan-team">Team</span></div>
+    <div class="tool-tags"><span class="tag team">Team &amp; Enterprise</span></div>
+    <p>Branch protection rules can require that all commits on a protected branch carry a verified signature. Any push containing unsigned or unverified commits is rejected. This enforces a complete chain of verified authorship for production branches — a key control for regulated industries and high-security environments [22][35].</p>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name">Artifact Attestations (Sigstore) <span class="plan plan-free">Free</span></div>
+    <div class="tool-tags"><span class="tag free">All Plans (via Actions)</span></div>
+    <p>Going beyond commit signing, artifact attestations use the Sigstore framework to create a signed provenance record for built artifacts: which workflow ran, which commit was used, what artifact was produced. The attestation is stored transparently in the Sigstore public ledger (Rekor) and can be verified by any consumer with the <code>gh attestation verify</code> command. Implements SLSA Build Level 2 provenance [34].</p>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name">Dependency Submission API <span class="plan plan-free">Free</span></div>
+    <div class="tool-tags"><span class="tag free">All Plans</span></div>
+    <p>Allows CI/CD workflows to submit the exact dependency snapshot resolved at build time to GitHub's dependency graph. Unlike manifest-based dependency graphs (which can differ from what was actually resolved), build-time submissions capture the precise set of transitive dependencies that went into a build — providing a verified, runtime-accurate dependency record for SBOM and compliance purposes [33].</p>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECURITY POLICIES -->
+<!-- ============================================================ -->
+<h2 id="policies">3.7 Security Policies &amp; Vulnerability Disclosure</h2>
+
+<h3>The Problem: No Clear Path for Responsible Disclosure</h3>
+<p>Security researchers, customers, and users who discover vulnerabilities in software need a clear, safe way to report them to the developers. Without an established disclosure process, researchers face an unappealing choice: disclose publicly (creating immediate risk for users), sell to a broker, or simply move on. The organisation loses the opportunity to fix a real vulnerability before it is exploited — and may instead learn about it from a breach notification.</p>
+
+<p>SECURITY.md files and GitHub's coordinated disclosure workflow address this problem by providing a standardised, integrated path for security reports. The Okta breach in 2023 — where attackers accessed source code in GitHub repositories over an extended period — highlighted how the absence of proper security policies and monitoring can allow a breach to persist undetected. Having a clear security policy also signals maturity to partners, customers, and regulators: it demonstrates that the organisation takes vulnerability management seriously [7].</p>
+
+<div class="tool-grid">
+  <div class="tool-card">
+    <div class="tool-name">SECURITY.md <span class="plan plan-free">Free</span></div>
+    <div class="tool-tags"><span class="tag free">All Plans</span></div>
+    <p>A <code>SECURITY.md</code> file in a repository's root or <code>.github</code> directory defines the project's security policy: supported versions, responsible disclosure process, and contact information. GitHub surfaces this file prominently when users create issues that look security-related, and displays a "Security policy" link in the repository's Security tab. A fundamental baseline for any production repository [36].</p>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name">Private Vulnerability Reporting <span class="plan plan-free">Free</span></div>
+    <div class="tool-tags"><span class="tag free">All Plans</span></div>
+    <p>Repository maintainers can enable a private vulnerability reporting form that allows security researchers to submit vulnerability reports directly to the repository's security team, without creating a public issue. Reports are visible only to the maintainers and the reporter, enabling a private, coordinated remediation workflow before public disclosure. Organisation-level enablement requires Team plan or above [36].</p>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name">Repository Security Advisories <span class="plan plan-free">Free</span></div>
+    <div class="tool-tags"><span class="tag free">All Plans</span></div>
+    <p>Maintainers can create security advisories — structured records of a vulnerability, its CVSSv3 score, affected versions, and patches — directly on GitHub. Private drafts allow coordinated disclosure: the advisory is prepared in private, patched code is deployed, and then the advisory is published publicly. Published advisories can be submitted to the GitHub Advisory Database (which feeds Dependabot) [36].</p>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name">GitHub Advisory Database <span class="plan plan-free">Free (public resource)</span></div>
+    <div class="tool-tags"><span class="tag free">Public Resource</span></div>
+    <p>GitHub maintains one of the most comprehensive open-source security advisory databases, covering CVEs and GitHub Security Advisories across all major package ecosystems. It is the primary data source powering Dependabot alerts across the GitHub platform, and is freely queryable via the GraphQL API. As of 2025, it contains over 240,000 advisories [37].</p>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- AUDIT LOG -->
+<!-- ============================================================ -->
+<h2 id="audit">3.8 Audit Log, Security Overview &amp; Compliance</h2>
+
+<h3>The Problem: Visibility Is the Prerequisite for Response</h3>
+<p>An organisation that cannot see what is happening in its GitHub environment cannot respond to threats, investigate incidents, or demonstrate compliance. The time between a breach and its detection — the "dwell time" — is the window during which attackers can exfiltrate source code, plant backdoors, and escalate privileges. For the organisations most severely affected by source code theft, the common factor was not only the initial compromise but the extended period during which the compromise went undetected.</p>
+
+<p>Okta's 2023 breach is a stark example: attackers had access to Okta's GitHub repositories for an extended period before detection, ultimately exfiltrating source code. The breach was discovered not through GitHub monitoring but through a downstream incident [7]. A Security Information and Event Management (SIEM) system fed by GitHub's audit log streaming, with detection rules for anomalous behaviour (mass repository downloads, unexpected OAuth app authorisations, bulk secret access), would have generated alerts significantly earlier in the attack timeline.</p>
+
+<div class="tool-grid">
+  <div class="tool-card">
+    <div class="tool-name">Organisation Audit Log <span class="plan plan-free">Free (limited)</span><span class="plan plan-ent">Enterprise (full)</span></div>
+    <div class="tool-tags"><span class="tag free">Limited on Free</span><span class="tag ent">Full on Enterprise</span></div>
+    <p>GitHub logs all security-relevant events at the organisation level: repository creation/deletion, team membership changes, permission changes, OAuth app authorisations, secret scanning alerts, deploy key additions, and more. The web UI provides search and filtering; the REST API enables programmatic access. Enterprise plans retain logs longer and capture a broader set of event types, including git push events and Actions workflow events [38].</p>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name">Audit Log Streaming <span class="plan plan-ent">Enterprise</span></div>
+    <div class="tool-tags"><span class="tag ent">Enterprise Cloud</span></div>
+    <p>Streams audit log events in real time to an external SIEM or data warehouse: Amazon S3, Azure Blob Storage, Azure Event Hubs, Google Cloud Storage, Splunk, and Datadog are all supported targets. This enables correlation of GitHub activity with events from other systems — detecting, for example, a user who is both downloading large quantities of source code on GitHub and accessing sensitive production systems in AWS [38].</p>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name">Security Overview Dashboard <span class="plan plan-ghas">GHAS</span></div>
+    <div class="tool-tags"><span class="tag ghas">GitHub Advanced Security</span></div>
+    <p>A centralized dashboard providing organisation-wide visibility into the security posture of all repositories: open code scanning alerts by severity, secret scanning alert trends, Dependabot alert counts, and coverage metrics (what percentage of repositories have each security feature enabled). Enables the security team to identify the repositories with the highest exposure and track remediation progress across the entire organisation [28].</p>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name">GitHub Actions Security Controls <span class="plan plan-free">Free</span><span class="plan plan-ent">Enhanced</span></div>
+    <div class="tool-tags"><span class="tag free">Basic (Free)</span><span class="tag ent">Full controls (Enterprise)</span></div>
+    <p>GitHub Actions, as the CI/CD runtime, requires its own security posture. Key controls include: restricting which Actions can be used (GitHub-owned only, specific allowed list), OIDC-based short-lived cloud credentials (eliminating stored secrets for cloud deployments), permissions scoping for the default <code>GITHUB_TOKEN</code>, and security hardening guidance for workflows. Enterprise plans add the ability to enforce these policies organization-wide [23].</p>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name">Dependency Insights <span class="plan plan-ent">Enterprise</span></div>
+    <div class="tool-tags"><span class="tag ent">Enterprise Cloud</span></div>
+    <p>Enterprise-level aggregate view of all dependencies and their vulnerability status across every repository in the enterprise. Enables compliance teams to answer questions like "Do any of our repositories use a version of Log4j affected by Log4Shell?" — across potentially thousands of repositories — with a single query [33].</p>
+  </div>
+  <div class="tool-card">
+    <div class="tool-name">Git Blame &amp; History Preservation <span class="plan plan-free">Free</span></div>
+    <div class="tool-tags"><span class="tag free">All Plans</span></div>
+    <p>Git's immutable history, combined with GitHub's branch protection rules preventing force-pushes, provides an auditable record of every change ever made to the codebase. For incident investigations, this means the ability to precisely determine what was changed, when, and by whom — and to compare the current codebase against any historical snapshot. Combined with signed commits, this provides a forensically reliable audit trail [35].</p>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- CONCLUSIONS -->
+<!-- ============================================================ -->
+<hr>
+<h2 id="conclusions">4. Conclusions &amp; Key Takeaways</h2>
+
+<p>The incidents documented in this paper — SolarWinds, LastPass, Dropbox, CircleCI, Toyota, Uber, Okta — are not cautionary tales from the distant past. They are recent, well-documented case studies in what happens when source code security is treated as an afterthought. In each case, the breach was enabled by a combination of weak authentication, over-privileged access, secrets in version control, and insufficient monitoring. In each case, GitHub's current security platform — if properly configured — would have either prevented the breach or dramatically reduced its impact.</p>
+
+<p>The encouraging news for engineering organisations is that GitHub's security platform is strategically tiered: the foundational controls that prevent the most common attacks (2FA enforcement, Dependabot, push protection for public repos, branch protection) are available at no additional cost. The more advanced capabilities (secret scanning for private repositories, CodeQL for private repositories, audit log streaming, SAML SSO) require investment in higher-tier plans — but the ROI calculation is straightforward when weighed against the cost of a single source code breach.</p>
+
+<p>The critical insight from reviewing these incidents is that security is compositional: no single control is sufficient on its own, but the combination of identity hardening, access control, code-level scanning, and monitoring creates a defence-in-depth posture where an attacker must defeat multiple independent controls to achieve their objective. The Dropbox attack succeeded because phishing bypassed TOTP-based 2FA — it would not have succeeded against hardware security keys. The Toyota credential leak persisted for five years because there was no secret scanning on the public repository — push protection would have prevented it. The value of layering is not additive; it is multiplicative.</p>
+
+<h3>Feature Availability Summary</h3>
+<p>The table below provides a comprehensive reference for GitHub security features, their plan availability, and approximate pricing. Plan pricing is per user per month (billed annually). GHAS pricing varies by contract and active committer count — consult GitHub Sales for enterprise pricing. ✅ = Included &nbsp; <span style="color:#e8941a;font-weight:700">⚠</span> = Limited &nbsp; ❌ = Not available</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Feature</th>
+      <th>Category</th>
+      <th>Free<br><small>$0</small></th>
+      <th>Team<br><small>$4/u/mo</small></th>
+      <th>Enterprise<br><small>$21/u/mo</small></th>
+      <th>+ GHAS<br><small>Add-on</small></th>
+      <th>Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>2FA / MFA Enforcement</strong></td><td>Authentication</td>
+      <td><span class="chk">✅</span></td><td><span class="chk">✅</span></td><td><span class="chk">✅</span></td><td>—</td>
+      <td>Org-level enforcement available all plans; hardware keys recommended</td>
+    </tr>
+    <tr>
+      <td><strong>SAML Single Sign-On</strong></td><td>Authentication</td>
+      <td><span class="no">❌</span></td><td><span class="no">❌</span></td><td><span class="chk">✅</span></td><td>—</td>
+      <td>Requires Enterprise Cloud; essential for centralised deprovisioning</td>
+    </tr>
+    <tr>
+      <td><strong>Enterprise Managed Users</strong></td><td>Authentication</td>
+      <td><span class="no">❌</span></td><td><span class="no">❌</span></td><td><span class="chk">✅</span></td><td>—</td>
+      <td>Strictest identity model; IdP-controlled accounts only</td>
+    </tr>
+    <tr>
+      <td><strong>SCIM Provisioning</strong></td><td>Authentication</td>
+      <td><span class="no">❌</span></td><td><span class="no">❌</span></td><td><span class="chk">✅</span></td><td>—</td>
+      <td>Automated provisioning/deprovisioning from IdP</td>
+    </tr>
+    <tr>
+      <td><strong>Fine-grained Personal Access Tokens</strong></td><td>Authentication</td>
+      <td><span class="chk">✅</span></td><td><span class="chk">✅</span></td><td><span class="chk">✅</span></td><td>—</td>
+      <td>Org policy enforcement requires Team or above</td>
+    </tr>
+    <tr>
+      <td><strong>IP Allowlist</strong></td><td>Access Control</td>
+      <td><span class="no">❌</span></td><td><span class="no">❌</span></td><td><span class="chk">✅</span></td><td>—</td>
+      <td>Restricts GitHub access to corporate network ranges</td>
+    </tr>
+    <tr>
+      <td><strong>Branch Protection Rules / Rulesets</strong></td><td>Access Control</td>
+      <td><span class="chk">✅</span></td><td><span class="chk">✅</span></td><td><span class="chk">✅</span></td><td>—</td>
+      <td>Org-wide rulesets require Team or above</td>
+    </tr>
+    <tr>
+      <td><strong>CODEOWNERS</strong></td><td>Access Control</td>
+      <td><span class="chk">✅</span></td><td><span class="chk">✅</span></td><td><span class="chk">✅</span></td><td>—</td>
+      <td>Required code-owner reviews need Team or above</td>
+    </tr>
+    <tr>
+      <td><strong>Required PR Reviews</strong></td><td>Access Control</td>
+      <td><span class="no">❌</span></td><td><span class="chk">✅</span></td><td><span class="chk">✅</span></td><td>—</td>
+      <td>Core control for human review gate before merge</td>
+    </tr>
+    <tr>
+      <td><strong>Environment Protection Rules</strong></td><td>Access Control</td>
+      <td><span class="par">⚠</span></td><td><span class="chk">✅</span></td><td><span class="chk">✅</span></td><td>—</td>
+      <td>Custom deployment protection rules require Enterprise</td>
+    </tr>
+    <tr>
+      <td><strong>Required Workflows</strong></td><td>Access Control</td>
+      <td><span class="no">❌</span></td><td><span class="no">❌</span></td><td><span class="chk">✅</span></td><td>—</td>
+      <td>Enforces security scans organisation-wide</td>
+    </tr>
+    <tr>
+      <td><strong>Secret Scanning — Public Repos</strong></td><td>Secret Security</td>
+      <td><span class="chk">✅</span></td><td><span class="chk">✅</span></td><td><span class="chk">✅</span></td><td>—</td>
+      <td>200+ partner patterns; auto-notifies service providers</td>
+    </tr>
+    <tr>
+      <td><strong>Secret Scanning — Private Repos</strong></td><td>Secret Security</td>
+      <td><span class="no">❌</span></td><td><span class="no">❌</span></td><td><span class="no">❌</span></td><td><span class="chk">✅</span></td>
+      <td>GHAS add-on required; scans full git history on first enable</td>
+    </tr>
+    <tr>
+      <td><strong>Push Protection — Public Repos</strong></td><td>Secret Security</td>
+      <td><span class="chk">✅</span></td><td><span class="chk">✅</span></td><td><span class="chk">✅</span></td><td>—</td>
+      <td>Made free for public repos in 2023; blocks secrets at push</td>
+    </tr>
+    <tr>
+      <td><strong>Push Protection — Private Repos</strong></td><td>Secret Security</td>
+      <td><span class="no">❌</span></td><td><span class="no">❌</span></td><td><span class="no">❌</span></td><td><span class="chk">✅</span></td>
+      <td>GHAS required; bypass approval workflow available</td>
+    </tr>
+    <tr>
+      <td><strong>Secret Validity Checking</strong></td><td>Secret Security</td>
+      <td><span class="no">❌</span></td><td><span class="no">❌</span></td><td><span class="no">❌</span></td><td><span class="chk">✅</span></td>
+      <td>Confirms if leaked secrets are still active against issuing service</td>
+    </tr>
+    <tr>
+      <td><strong>Custom Secret Patterns</strong></td><td>Secret Security</td>
+      <td><span class="no">❌</span></td><td><span class="no">❌</span></td><td><span class="no">❌</span></td><td><span class="chk">✅</span></td>
+      <td>Define patterns for internal/proprietary token formats</td>
+    </tr>
+    <tr>
+      <td><strong>Code Scanning / CodeQL — Public Repos</strong></td><td>Code Security</td>
+      <td><span class="chk">✅</span></td><td><span class="chk">✅</span></td><td><span class="chk">✅</span></td><td>—</td>
+      <td>Free via GitHub Actions; zero-config default setup available</td>
+    </tr>
+    <tr>
+      <td><strong>Code Scanning / CodeQL — Private Repos</strong></td><td>Code Security</td>
+      <td><span class="no">❌</span></td><td><span class="no">❌</span></td><td><span class="no">❌</span></td><td><span class="chk">✅</span></td>
+      <td>GHAS required; same CodeQL engine as public repos</td>
+    </tr>
+    <tr>
+      <td><strong>Third-party SAST (SARIF upload)</strong></td><td>Code Security</td>
+      <td><span class="par">⚠</span></td><td><span class="par">⚠</span></td><td><span class="par">⚠</span></td><td><span class="chk">✅</span></td>
+      <td>Uploading SARIF results for private repos requires GHAS</td>
+    </tr>
+    <tr>
+      <td><strong>Copilot Autofix</strong></td><td>Code Security</td>
+      <td><span class="no">❌</span></td><td><span class="no">❌</span></td><td><span class="no">❌</span></td><td><span class="chk">✅</span></td>
+      <td>GHAS + GitHub Copilot required; AI-generated fix suggestions in PRs</td>
+    </tr>
+    <tr>
+      <td><strong>Security Campaigns</strong></td><td>Code Security</td>
+      <td><span class="no">❌</span></td><td><span class="no">❌</span></td><td><span class="no">❌</span></td><td><span class="chk">✅</span></td>
+      <td>Organisation-wide remediation initiative management</td>
+    </tr>
+    <tr>
+      <td><strong>Dependabot Alerts</strong></td><td>Supply Chain</td>
+      <td><span class="chk">✅</span></td><td><span class="chk">✅</span></td><td><span class="chk">✅</span></td><td>—</td>
+      <td>Free for all plans, all repo types; enable immediately</td>
+    </tr>
+    <tr>
+      <td><strong>Dependabot Security Updates</strong></td><td>Supply Chain</td>
+      <td><span class="chk">✅</span></td><td><span class="chk">✅</span></td><td><span class="chk">✅</span></td><td>—</td>
+      <td>Auto-PRs for vulnerable dependency upgrades; free for all</td>
+    </tr>
+    <tr>
+      <td><strong>Dependabot Version Updates</strong></td><td>Supply Chain</td>
+      <td><span class="chk">✅</span></td><td><span class="chk">✅</span></td><td><span class="chk">✅</span></td><td>—</td>
+      <td>Configurable via <code>dependabot.yml</code>; free for all</td>
+    </tr>
+    <tr>
+      <td><strong>Dependency Review (PR gate)</strong></td><td>Supply Chain</td>
+      <td><span class="par">⚠</span></td><td><span class="par">⚠</span></td><td><span class="par">⚠</span></td><td><span class="chk">✅</span></td>
+      <td>Free for public repos; GHAS required for private repos</td>
+    </tr>
+    <tr>
+      <td><strong>SBOM Export</strong></td><td>Supply Chain</td>
+      <td><span class="chk">✅</span></td><td><span class="chk">✅</span></td><td><span class="chk">✅</span></td><td>—</td>
+      <td>SPDX and CycloneDX format; free for all via API or UI</td>
+    </tr>
+    <tr>
+      <td><strong>Artifact Attestations</strong></td><td>Supply Chain / Signing</td>
+      <td><span class="chk">✅</span></td><td><span class="chk">✅</span></td><td><span class="chk">✅</span></td><td>—</td>
+      <td>Sigstore-based; free via GitHub Actions; SLSA Build L2</td>
+    </tr>
+    <tr>
+      <td><strong>GPG / SSH Commit Signing</strong></td><td>Code Integrity</td>
+      <td><span class="chk">✅</span></td><td><span class="chk">✅</span></td><td><span class="chk">✅</span></td><td>—</td>
+      <td>Developer-side config; GitHub displays Verified badge</td>
+    </tr>
+    <tr>
+      <td><strong>Required Signed Commits</strong></td><td>Code Integrity</td>
+      <td><span class="no">❌</span></td><td><span class="chk">✅</span></td><td><span class="chk">✅</span></td><td>—</td>
+      <td>Branch protection rule; requires Team or above</td>
+    </tr>
+    <tr>
+      <td><strong>Private Vulnerability Reporting</strong></td><td>Security Policy</td>
+      <td><span class="chk">✅</span></td><td><span class="chk">✅</span></td><td><span class="chk">✅</span></td><td>—</td>
+      <td>Org-level enablement requires Team; repo level is free</td>
+    </tr>
+    <tr>
+      <td><strong>Repository Security Advisories</strong></td><td>Security Policy</td>
+      <td><span class="chk">✅</span></td><td><span class="chk">✅</span></td><td><span class="chk">✅</span></td><td>—</td>
+      <td>Private draft → coordinated public disclosure workflow</td>
+    </tr>
+    <tr>
+      <td><strong>Organisation Audit Log (basic)</strong></td><td>Monitoring</td>
+      <td><span class="par">⚠</span></td><td><span class="chk">✅</span></td><td><span class="chk">✅</span></td><td>—</td>
+      <td>Full event coverage and longer retention on Enterprise</td>
+    </tr>
+    <tr>
+      <td><strong>Audit Log Streaming</strong></td><td>Monitoring</td>
+      <td><span class="no">❌</span></td><td><span class="no">❌</span></td><td><span class="chk">✅</span></td><td>—</td>
+      <td>Real-time to SIEM (Splunk, Datadog, Azure, AWS S3)</td>
+    </tr>
+    <tr>
+      <td><strong>Security Overview Dashboard</strong></td><td>Monitoring</td>
+      <td><span class="no">❌</span></td><td><span class="no">❌</span></td><td><span class="no">❌</span></td><td><span class="chk">✅</span></td>
+      <td>Org-wide visibility into all security alerts and coverage</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Prioritised Recommendations</h3>
+<table>
+  <thead>
+    <tr><th>#</th><th>Recommendation</th><th>Plan Required</th><th>Priority</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td><strong>Require hardware security keys or passkeys for all developers with write access to production repositories.</strong> TOTP can be phished in real time; hardware keys cannot. This single control would have prevented the Dropbox breach.</td>
+      <td>Free</td>
+      <td>🔴 Critical</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td><strong>Enable Dependabot alerts, security updates, and version updates on every repository immediately.</strong> These are free, require no ongoing maintenance, and eliminate entire classes of known-CVE exposure automatically.</td>
+      <td>Free</td>
+      <td>🔴 Critical</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td><strong>Enable push protection on all public repositories and activate secret scanning.</strong> Both are free for public repositories. Push protection in particular provides a near-zero-cost prevention control against the most common accidental credential leak scenario.</td>
+      <td>Free (public repos)</td>
+      <td>🔴 Critical</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td><strong>Implement branch protection with required pull request reviews and CODEOWNERS for all production branches.</strong> No code should reach a production branch without human review from the relevant team. This is the foundational code integrity control.</td>
+      <td>Team ($4/u/mo)</td>
+      <td>🔴 Critical</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td><strong>Implement SAML SSO and SCIM to centralise identity management.</strong> Without SAML SSO, departing employees may retain GitHub access for months. With SCIM, deprovisioning is instant. The "ghost account" risk from contractor turnover is eliminated entirely.</td>
+      <td>Enterprise ($21/u/mo)</td>
+      <td>🟠 High</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td><strong>Enable GitHub Advanced Security (GHAS) for all private repositories containing production code.</strong> Secret scanning, push protection, and code scanning for private repos are the direct equivalent of deploying a SIEM — they surface threats that are otherwise invisible. The Toyota and LastPass breaches would have been prevented.</td>
+      <td>GHAS (add-on)</td>
+      <td>🟠 High</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td><strong>Stream the audit log to your SIEM and build detection rules for anomalous GitHub activity.</strong> Mass repository downloads, unexpected OAuth app authorisations, and bulk PAT creation are early indicators of compromise. Audit log streaming is the control that reduces dwell time.</td>
+      <td>Enterprise ($21/u/mo)</td>
+      <td>🟠 High</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td><strong>Implement artifact attestations for all production build workflows.</strong> This is free via GitHub Actions and takes a few lines of YAML. It provides cryptographic proof of build provenance — the control that makes SolarWinds-style build pipeline attacks detectable.</td>
+      <td>Free</td>
+      <td>🟡 Medium</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td><strong>Require signed commits on production branches and encourage all developers to use SSH commit signing.</strong> Commit signing provides a forensically reliable audit trail and removes the risk of commit identity spoofing. Required signed commits enforce this as a branch protection rule.</td>
+      <td>Team ($4/u/mo)</td>
+      <td>🟡 Medium</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td><strong>Publish a SECURITY.md and enable private vulnerability reporting on all production repositories.</strong> This is free, takes minutes to set up, and signals to security researchers that there is a clear path for responsible disclosure — reducing the likelihood of public zero-day disclosure.</td>
+      <td>Free</td>
+      <td>🟡 Medium</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout green"><strong>The bottom line:</strong> GitHub's security platform is one of the most comprehensive native security toolchains available to software engineering organisations — and a significant fraction of its most important controls are free. The organisations represented in this paper's breach case studies were not primarily failed by the absence of expensive tooling; they were failed by the absence of basic controls (hardware 2FA, secret scanning, access scoping) that are available to every GitHub user at zero cost. Start there. Harden identity, eliminate secrets from code, enforce review gates, and enable Dependabot. Then invest in Enterprise and GHAS capabilities as your maturity and the value of your codebase justify the investment. The tools are available; the advantage belongs to those who use them.</div>
+
+<!-- ============================================================ -->
+<!-- REFERENCES -->
+<!-- ============================================================ -->
+<div class="references" id="references">
+<h2>5. References</h2>
+<ul class="ref-list">
+  <li><span class="ref-num">[1]</span> CISA, "Alert AA20-352A: Advanced Persistent Threat Compromise of Government Agencies," Dec 2020. <a href="https://www.cisa.gov/news-events/cybersecurity-advisories/aa20-352a">cisa.gov</a></li>
+  <li><span class="ref-num">[2]</span> SolarWinds, "SEC Filing – Orion Supply Chain Attack," Dec 2020. <a href="https://www.solarwinds.com/sa-overview/securityadvisory">solarwinds.com</a></li>
+  <li><span class="ref-num">[3]</span> Dropbox, "A Recent Phishing Campaign Targeting Dropbox," Nov 2022. <a href="https://dropbox.tech/security/a-recent-phishing-campaign-targeting-dropbox">dropbox.tech</a></li>
+  <li><span class="ref-num">[4]</span> LastPass, "Security Incident Update — August 2022," Sep 2022. <a href="https://blog.lastpass.com/2022/09/notice-of-recent-security-incident/">blog.lastpass.com</a></li>
+  <li><span class="ref-num">[5]</span> LastPass, "Notice of Recent Security Incident," Dec 2022. <a href="https://blog.lastpass.com/2022/12/notice-of-recent-security-incident/">blog.lastpass.com</a></li>
+  <li><span class="ref-num">[6]</span> CircleCI, "January 4, 2023 Incident Report," Jan 2023. <a href="https://circleci.com/blog/jan-4-2023-incident-report/">circleci.com</a></li>
+  <li><span class="ref-num">[7]</span> Okta, "Security Incident Disclosure," Oct 2023. <a href="https://www.okta.com/blog/2023/10/okta-security-incident-disclosure/">okta.com</a></li>
+  <li><span class="ref-num">[8]</span> Toyota, "Accidental Exposure of Access Key on GitHub," Dec 2022. <a href="https://global.toyota/en/newsroom/corporate/38294962.html">global.toyota</a></li>
+  <li><span class="ref-num">[9]</span> Bleeping Computer, "Samsung Source Code Leaked via GitHub," Sep 2023. <a href="https://www.bleepingcomputer.com/news/security/samsung-source-code-leaked-via-github-repository/">bleepingcomputer.com</a></li>
+  <li><span class="ref-num">[10]</span> Twitch, "Statement on Twitch Data Exposure," Oct 2021. <a href="https://blog.twitch.tv/en/2021/10/15/updates-on-the-twitch-security-incident/">blog.twitch.tv</a></li>
+  <li><span class="ref-num">[11]</span> GitGuardian, "State of Secrets Sprawl 2025." <a href="https://www.gitguardian.com/state-of-secrets-sprawl">gitguardian.com</a></li>
+  <li><span class="ref-num">[12]</span> GitHub, "Octoverse Report 2024." <a href="https://github.blog/news-insights/octoverse/octoverse-2024/">github.blog</a></li>
+  <li><span class="ref-num">[13]</span> SLSA, "Supply Chain Threats," 2024. <a href="https://slsa.dev/spec/v1.0/threats">slsa.dev</a></li>
+  <li><span class="ref-num">[14]</span> IBM, "Cost of a Data Breach Report 2024." <a href="https://www.ibm.com/reports/data-breach">ibm.com/reports/data-breach</a></li>
+  <li><span class="ref-num">[15]</span> Lapsus$ Group – Microsoft, "MSRC Statement on Lapsus$," Mar 2022. <a href="https://msrc.microsoft.com/blog/2022/03/microsoft-statement-on-lapsus/">msrc.microsoft.com</a></li>
+  <li><span class="ref-num">[16]</span> GitHub, "Two-factor Authentication Documentation." <a href="https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa">docs.github.com</a></li>
+  <li><span class="ref-num">[17]</span> GitHub Blog, "Raising the Bar for Software Security: GitHub 2FA Begins March 2023," Jan 2023. <a href="https://github.blog/2023-01-19-raising-the-bar-for-software-security-github-2fa-begins-march-2023/">github.blog</a></li>
+  <li><span class="ref-num">[18]</span> GitHub, "SAML SSO for GitHub Enterprise Cloud Documentation." <a href="https://docs.github.com/en/enterprise-cloud@latest/organizations/managing-saml-single-sign-on-for-your-organization">docs.github.com</a></li>
+  <li><span class="ref-num">[19]</span> GitHub, "About Enterprise Managed Users." <a href="https://docs.github.com/en/enterprise-cloud@latest/admin/identity-and-access-management/using-enterprise-managed-users-for-iam/about-enterprise-managed-users">docs.github.com</a></li>
+  <li><span class="ref-num">[20]</span> GitHub, "Managing Personal Access Tokens." <a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens">docs.github.com</a></li>
+  <li><span class="ref-num">[21]</span> Uber, "Security Update," Sep 2022. <a href="https://www.uber.com/newsroom/security-update/">uber.com</a></li>
+  <li><span class="ref-num">[22]</span> GitHub, "About Protected Branches and Repository Rulesets." <a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets">docs.github.com</a></li>
+  <li><span class="ref-num">[23]</span> GitHub, "Deployment Environments and Required Workflows." <a href="https://docs.github.com/en/actions/deployment/targeting-different-environments/using-environments-for-deployment">docs.github.com</a></li>
+  <li><span class="ref-num">[24]</span> GitHub, "About Secret Scanning." <a href="https://docs.github.com/en/code-security/secret-scanning/about-secret-scanning">docs.github.com</a></li>
+  <li><span class="ref-num">[25]</span> GitHub Blog, "Secret Scanning Push Protection is Now Available for Free on All Public Repositories," May 2023. <a href="https://github.blog/2023-05-09-secret-scanning-push-protection-is-available-on-all-free-public-repos/">github.blog</a></li>
+  <li><span class="ref-num">[26]</span> GitHub, "About Code Scanning with CodeQL." <a href="https://docs.github.com/en/code-security/code-scanning/introduction-to-code-scanning/about-code-scanning-with-codeql">docs.github.com</a></li>
+  <li><span class="ref-num">[27]</span> GitHub, "SARIF Support for Code Scanning." <a href="https://docs.github.com/en/code-security/code-scanning/integrating-with-code-scanning/sarif-support-for-code-scanning">docs.github.com</a></li>
+  <li><span class="ref-num">[28]</span> GitHub, "GitHub Advanced Security Documentation." <a href="https://docs.github.com/en/get-started/learning-about-github/about-github-advanced-security">docs.github.com</a></li>
+  <li><span class="ref-num">[29]</span> Synopsys, "Open Source Security and Risk Analysis Report 2024." <a href="https://www.synopsys.com/software-integrity/resources/analyst-reports/open-source-security-risk-analysis.html">synopsys.com</a></li>
+  <li><span class="ref-num">[30]</span> Openwall, "XZ Utils Backdoor — CVE-2024-3094," Apr 2024. <a href="https://www.openwall.com/lists/oss-security/2024/03/29/4">openwall.com</a></li>
+  <li><span class="ref-num">[31]</span> GitHub, "About Dependabot Alerts." <a href="https://docs.github.com/en/code-security/dependabot/dependabot-alerts/about-dependabot-alerts">docs.github.com</a></li>
+  <li><span class="ref-num">[32]</span> GitHub, "About Dependency Review." <a href="https://docs.github.com/en/code-security/supply-chain-security/understanding-your-software-supply-chain/about-dependency-review">docs.github.com</a></li>
+  <li><span class="ref-num">[33]</span> GitHub, "Exporting a Software Bill of Materials (SBOM)." <a href="https://docs.github.com/en/code-security/supply-chain-security/understanding-your-software-supply-chain/exporting-a-software-bill-of-materials-for-your-repository">docs.github.com</a></li>
+  <li><span class="ref-num">[34]</span> GitHub, "Using Artifact Attestations to Establish Build Provenance." <a href="https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/using-artifact-attestations-to-establish-provenance-for-builds">docs.github.com</a></li>
+  <li><span class="ref-num">[35]</span> GitHub, "Managing Commit Signature Verification." <a href="https://docs.github.com/en/authentication/managing-commit-signature-verification">docs.github.com</a></li>
+  <li><span class="ref-num">[36]</span> GitHub, "About Security Policies and Private Vulnerability Reporting." <a href="https://docs.github.com/en/code-security/getting-started/adding-a-security-policy-to-your-repository">docs.github.com</a></li>
+  <li><span class="ref-num">[37]</span> GitHub, "GitHub Advisory Database." <a href="https://github.com/advisories">github.com/advisories</a></li>
+  <li><span class="ref-num">[38]</span> GitHub, "Streaming the Audit Log for Your Enterprise." <a href="https://docs.github.com/en/enterprise-cloud@latest/admin/monitoring-activity-in-your-enterprise/reviewing-audit-logs-for-your-enterprise/streaming-the-audit-log-for-your-enterprise">docs.github.com</a></li>
+</ul>
+</div>
+
+<div class="footer">© 2026 Smallpdf AG · Security Engineering · Internal use and approved external distribution only.<br>May 2026 · v1.0 · GitHub Security Conference</div>
+
+</div>
+</body>
+</html>

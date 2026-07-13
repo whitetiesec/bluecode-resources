@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI-Powered Security Testing – White Paper</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--primary:#1a3a5c;--accent:#e8401a;--green:#36644b;--light:#f4f6f9;--border:#cdd5e0;--muted:#5a6376}
+html{scroll-behavior:smooth}
+body{font-family:'Segoe UI',system-ui,sans-serif;font-size:16px;color:#222;background:#fff;line-height:1.7}
+a{color:var(--accent)}
+.sticky-nav{position:sticky;top:0;z-index:200;background:var(--primary);display:flex;align-items:center;justify-content:space-between;padding:10px 24px;flex-wrap:wrap;gap:8px}
+.sticky-nav .brand{color:#fff;font-size:.8rem;opacity:.8}
+.nav-links{display:flex;gap:8px;flex-wrap:wrap}
+.nav-links a{color:rgba(255,255,255,.75);font-size:.75rem;padding:4px 8px;border-radius:3px;text-decoration:none}
+.nav-links a:hover{background:rgba(255,255,255,.15);color:#fff}
+.dl-btn-nav{background:var(--accent);color:#fff;border:none;padding:7px 16px;border-radius:4px;font-size:.8rem;font-weight:700;cursor:pointer}
+.cover{background:linear-gradient(135deg,#1a3a5c,#255080 60%,#1d6fa8);color:#fff;padding:60px 40px 50px}
+.cover .eyebrow{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;opacity:.6;margin-bottom:12px}
+.cover h1{font-size:clamp(1.5rem,4vw,2.3rem);font-weight:700;line-height:1.2;margin-bottom:16px}
+.cover .subtitle{font-size:1rem;opacity:.8;max-width:640px;line-height:1.6;margin-bottom:28px}
+.cover .meta{font-size:.75rem;opacity:.5;border-top:1px solid rgba(255,255,255,.2);padding-top:14px}
+.badge{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);padding:4px 12px;border-radius:20px;font-size:.75rem;color:#fff;display:inline-block;margin:0 4px 4px 0}
+.page{max-width:900px;margin:0 auto;padding:40px 24px 80px}
+h2{font-size:clamp(1.05rem,3vw,1.3rem);font-weight:700;color:var(--primary);margin:48px 0 14px;padding-bottom:8px;border-bottom:3px solid var(--accent)}
+h3{font-size:1.05rem;font-weight:700;color:var(--primary);margin:28px 0 10px}
+h4{font-size:.85rem;font-weight:700;color:var(--muted);margin:20px 0 8px;text-transform:uppercase;letter-spacing:.06em}
+p{margin-bottom:12px}
+ul,ol{margin:10px 0 12px 22px}
+li{margin-bottom:5px}
+code{background:var(--light);padding:1px 5px;border-radius:3px;font-size:.87em;font-family:monospace}
+hr{border:none;border-top:1px solid var(--border);margin:40px 0}
+.toc{background:var(--light);border-left:4px solid var(--accent);padding:24px 28px;margin:30px 0;border-radius:6px}
+.toc h3{margin:0 0 14px;font-size:.85rem;text-transform:uppercase;letter-spacing:.1em}
+.toc ol{padding-left:18px}
+.toc li{font-size:.9rem;color:var(--muted);margin:5px 0}
+.callout{border-left:4px solid var(--accent);background:#fff8f6;padding:16px 20px;margin:20px 0;border-radius:0 6px 6px 0}
+.callout strong{color:var(--accent)}
+.callout.green{border-color:var(--green);background:#f0faf5}
+.callout.green strong{color:var(--green)}
+.callout.blue{border-color:var(--primary);background:#f0f4f8}
+.callout.blue strong{color:var(--primary)}
+.tool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin:20px 0}
+.tool-card{border:1px solid var(--border);border-radius:6px;padding:16px;background:#fff}
+.tool-name{font-weight:700;font-size:.95rem;color:var(--primary);margin-bottom:6px}
+.tool-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tag{display:inline-block;font-size:.62rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:2px 8px;border-radius:20px}
+.tag.oss{background:#d4f0e2;color:#1a5c3a}
+.tag.ai{background:#fde8e8;color:#9b1a1a}
+.tag.com{background:#e8edf4;color:#1a3a5c}
+.tag.free{background:#fff3d4;color:#7a5c00}
+.tool-card p{font-size:.84rem;color:var(--muted);margin:0;line-height:1.5}
+/* SAMM */
+.samm-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:0;border-radius:8px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.12);margin:24px 0}
+.samm-bf-header{padding:10px 8px;text-align:center;color:#fff;font-weight:700;font-size:.72rem;border-bottom:1px solid rgba(255,255,255,.2)}
+.samm-bf-body{padding:6px 6px 8px}
+.samm-pr{padding:5px 8px;margin:3px 0;border-radius:4px;font-size:.68rem;color:rgba(255,255,255,.85);background:rgba(255,255,255,.1);cursor:pointer;transition:background .15s;line-height:1.3;border:1px solid transparent;user-select:none}
+.samm-pr:hover{background:rgba(255,255,255,.25)}
+.samm-pr.active{background:rgba(255,255,255,.32);color:#fff;font-weight:700;border-color:rgba(255,255,255,.5)}
+.samm-detail{background:var(--light);border-radius:8px;padding:20px 22px;border:1px solid var(--border);margin:0 0 24px}
+.samm-detail-title{font-weight:700;font-size:1rem;color:var(--primary);margin-bottom:6px}
+.samm-detail-desc{font-size:.86rem;color:var(--muted);margin-bottom:16px;line-height:1.55}
+.stream-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stream-box{background:#fff;border:1px solid var(--border);border-radius:6px;padding:14px 16px}
+.stream-name{font-weight:700;font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--accent);margin-bottom:12px}
+.ml-row{display:flex;gap:10px;margin-bottom:10px;align-items:flex-start}
+.ml-badge{min-width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:800;color:#fff;flex-shrink:0}
+.ml-label{font-size:.68rem;font-weight:700;color:var(--primary);margin-bottom:2px}
+.ml-desc{font-size:.8rem;color:var(--muted);line-height:1.45}
+/* pipeline */
+.pipeline{display:flex;align-items:stretch;flex-wrap:wrap;border-radius:6px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.1);margin:24px 0}
+.pipe-stage{flex:1;min-width:100px;padding:14px 8px;text-align:center;position:relative}
+.pipe-stage::after{content:'';position:absolute;right:-1px;top:15%;height:70%;border-right:2px dashed rgba(255,255,255,.4);z-index:1}
+.pipe-stage:last-child::after{display:none}
+.pipe-stage.sec{background:var(--accent)}
+.pipe-stage.norm{background:var(--primary)}
+.pipe-icon{font-size:1.3rem;margin-bottom:5px}
+.pipe-title{font-size:.73rem;font-weight:700;color:#fff;display:block}
+.pipe-tools{font-size:.63rem;color:rgba(255,255,255,.75);margin-top:4px;line-height:1.3}
+/* maturity scale */
+.maturity-scale{background:var(--light);border-radius:6px;padding:20px 24px;margin:20px 0}
+.maturity-levels{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-radius:6px;overflow:hidden}
+.ml-box{padding:14px 10px;text-align:center}
+.ml-box.l0{background:#f0f0f0;color:var(--muted)}
+.ml-box.l1{background:#4a9ade;color:#fff}
+.ml-box.l2{background:#e8941a;color:#fff}
+.ml-box.l3{background:#e8401a;color:#fff}
+.ml-num{font-size:1.5rem;font-weight:800;display:block}
+.ml-name{font-size:.68rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;display:block;margin-bottom:6px}
+.ml-text{font-size:.72rem;line-height:1.35;opacity:.9}
+/* ai banner */
+.ai-banner{background:linear-gradient(135deg,var(--primary),#1d6fa8);border-radius:6px;padding:20px 24px;margin:24px 0;color:#fff}
+.ai-banner h4{color:#fff;text-transform:none;letter-spacing:0;font-size:1rem;margin-bottom:10px}
+.ai-banner p{color:rgba(255,255,255,.85);font-size:.9rem;margin:0}
+table{width:100%;border-collapse:collapse;margin:20px 0;font-size:.88rem}
+th{background:var(--primary);color:#fff;padding:10px 14px;text-align:left;font-size:.82rem}
+td{padding:10px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:nth-child(even) td{background:var(--light)}
+.references{margin-top:48px;border-top:2px solid var(--border);padding-top:24px}
+.ref-list{list-style:none;padding:0;column-count:2;column-gap:24px}
+.ref-list li{font-size:.78rem;color:var(--muted);padding:4px 0 4px 32px;position:relative;break-inside:avoid}
+.ref-num{position:absolute;left:0;font-weight:700;color:var(--primary)}
+.footer{text-align:center;font-size:.72rem;color:#bbb;margin-top:48px;padding-top:20px;border-top:1px solid var(--border)}
+@media(max-width:650px){.samm-grid{grid-template-columns:1fr 1fr}.stream-grid{grid-template-columns:1fr}.maturity-levels{grid-template-columns:1fr 1fr}.ref-list{column-count:1}.page{padding:20px 14px 50px}.cover{padding:36px 20px 32px}}
+@media(max-width:380px){.samm-grid{grid-template-columns:1fr}}
+@media print{.sticky-nav{display:none}.cover,.pipe-stage,.samm-bf-header,.ml-box{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+
+<nav class="sticky-nav">
+  <span class="brand">Miguel Angel Hernandez Ruiz (whitetie) · Lead Security Engineer at Smallpdf · April 2026</span>
+  <div class="nav-links">
+    <a href="#abstract">Abstract</a><a href="#intro">Intro</a><a href="#samm">SAMM</a>
+    <a href="#sca">SCA</a><a href="#secrets">Secrets</a><a href="#sast">SAST</a>
+    <a href="#dast">DAST</a><a href="#iast">IAST</a><a href="#conclusions">Conclusions</a>
+  </div>
+  <button class="dl-btn-nav" onclick="window.print()">⬇ Save as PDF</button>
+</nav>
+
+<div class="cover">
+  <div class="eyebrow">White Paper · Application Security · v1.2</div>
+  <h1>AI-Powered Security Testing<br>in the Modern Software<br>Development Lifecycle</h1>
+  <div>
+    <span class="badge">🔐 SCA</span><span class="badge">🔑 Secrets</span>
+    <span class="badge">🔍 SAST</span><span class="badge">🌐 DAST</span>
+    <span class="badge">⚙️ IAST</span><span class="badge">🤖 AI-Powered</span>
+  </div>
+  <div class="subtitle" style="margin-top:20px">A practitioner's guide to OWASP SAMM-aligned security testing — and how Artificial Intelligence is reshaping every layer of the application security stack.</div>
+  <div class="meta">Author: Lead Security Engineering, Smallpdf &nbsp;|&nbsp; Version 1.2 &nbsp;|&nbsp; March 2026 &nbsp;|&nbsp; 40 References</div>
+</div>
+
+<div class="page">
+
+<div class="toc">
+  <h3>Table of Contents</h3>
+  <ol>
+    <li><a href="#abstract">Abstract</a></li>
+    <li><a href="#intro">Introduction: The AI Security Inflection Point</a></li>
+    <li><a href="#samm">About OWASP SAMM</a> — interactive model, all 15 practices, maturity levels</li>
+    <li>Security Testing: <a href="#sca">SCA</a> · <a href="#secrets">Secrets</a> · <a href="#sast">SAST</a> · <a href="#dast">DAST</a> · <a href="#iast">IAST</a></li>
+    <li><a href="#conclusions">Conclusions &amp; Key Takeaways</a></li>
+    <li><a href="#references">References</a></li>
+  </ol>
+</div>
+
+<!-- ============================================================ -->
+<!-- ABSTRACT -->
+<!-- ============================================================ -->
+<h2 id="abstract">1. Abstract</h2>
+
+<p>For two decades, the application security industry operated under a comfortable assumption: automated tools catch the easy bugs, and humans catch the hard ones. That assumption no longer holds. In January 2026, an AI system from startup AISLE was credited with finding <strong>13 of the 14 zero-day vulnerabilities</strong> disclosed in OpenSSL, some of them hiding in the codebase since 1998, surviving millions of CPU-hours of fuzzing and two decades of expert code review [3][4]. Months later, Anthropic's Claude Opus 4.6 uncovered more than 500 previously unknown vulnerabilities across dozens of critical open-source projects [5][6]. These are not incremental improvements; they represent a fundamental shift in what machines can find.</p>
+
+<p>This white paper is written for security engineers, engineering leaders, and architects who need to understand what that shift means in practice. Anchored in the <strong>OWASP Software Assurance Maturity Model (SAMM)</strong>, it walks through the five core automated security testing techniques: Software Composition Analysis (SCA), secrets scanning, Static Application Security Testing (SAST), Dynamic Application Security Testing (DAST), and Interactive Application Security Testing (IAST), explaining what problem each one solves, where traditional approaches fall short, and how AI is changing the calculus. For each category, we highlight the most relevant tools available today, with a deliberate focus on those that are AI-native or AI-augmented.</p>
+
+<p>Our goal is not to produce a vendor catalogue. It is to give you a mental model for how these techniques fit together, why each one matters, and how to build a layered security testing programme that keeps pace with the threats of 2026 and beyond.</p>
+
+<!-- ============================================================ -->
+<!-- INTRODUCTION -->
+<!-- ============================================================ -->
+<h2 id="intro">2. Introduction: The AI Security Inflection Point</h2>
+
+<h3>2.1 Why This Moment Is Different</h3>
+<p>Every few years, the security industry declares an inflection point. Most of the time, it is marketing. This time, the evidence is hard to argue with.</p>
+
+<p>AI now reasons about source code with a sophistication that rivals (and in some cases exceeds) experienced human reviewers. It can trace data flows across dozens of files, understand business logic constraints, correlate a patch in one module with an analogous unpatched flaw in another, and do all of this in minutes rather than weeks. But the same capability that makes AI a powerful defender also makes it a powerful attacker. This is the dual-use reality we now operate in, and it changes the threat model for every software organisation.</p>
+
+<p>The numbers tell the story clearly. GitGuardian's 2025 State of Secrets Sprawl report found <strong>23.8 million secrets leaked on public GitHub</strong> (a 25% year-on-year increase) [1]. AI-related CVEs surpassed 1,000 in 2025, up 70% from 2024 [2]. The attack surface is expanding faster than most teams can track it.</p>
+
+<div class="callout"><strong>Landmark moment:</strong> In OpenSSL's January 2026 security release, all 12 newly announced zero-day vulnerabilities had been discovered by AISLE's AI system (including CVE-2025-15467, CVSS 9.8). Three of these bugs had been lurking since 1998, surviving millions of CPU-hours of fuzzing and two decades of expert review. This was not a lab experiment; these were real vulnerabilities in one of the most audited codebases on the planet [3][4].</div>
+
+<h3>2.2 AI as a Defender's Force Multiplier</h3>
+<p>If AI can find vulnerabilities that eluded human experts for decades, the natural question is: can defenders harness that same power? The answer, increasingly, is yes and the results are striking.</p>
+
+<p>Anthropic's red team, using Claude Opus 4.6, found over 500 long-undetected vulnerabilities in production open-source codebases [5][6]. Independently, Semgrep confirmed that Claude Code identified 46 real vulnerabilities across 11 large Python web applications; bugs that had passed through existing SAST tooling and human code review without being caught [7]. Google's AESIR platform discovered 21 critical CVEs across NVIDIA, Tencent, and MLflow since mid-2025 [2]. OpenAI's Codex, originally built for code generation, has proven equally capable at reasoning about security flaws, identifying injection vectors and logic errors that pattern-matching tools systematically miss [7][37].</p>
+
+<p>What makes these AI systems different from the scanners we have used for years is not just accuracy (it is the nature of what they find). Traditional SAST tools excel at pattern matching: they can spot a <code>SQL query built with string concatenation</code> or an <code>eval()</code> call on user input. AI reasoning systems, on the other hand, can understand that a permission check exists in one controller but is missing from an analogous endpoint three files away. They can recognise that a cryptographic function is using SHA-1 in a context where collision resistance matters, even though the code is syntactically correct. These are the kinds of bugs that cause real breaches and, until now, finding them required expensive, time-consuming manual review.</p>
+
+<h3>2.3 The Arms Race: Why Speed Matters</h3>
+<p>There is an uncomfortable corollary to all of this. If defenders can use AI to find vulnerabilities faster, so can attackers. The window between a vulnerability's introduction and its exploitation is collapsing. What used to be measured in months is now measured in days or hours. This is why a modern security testing programme cannot be a quarterly checkbox exercise, it needs to be continuous, automated, and embedded in the same CI/CD pipelines that ship your code.</p>
+
+<p>The diagram below shows where each testing technique fits in the software development lifecycle. The key insight is that no single technique covers everything. SCA catches vulnerable dependencies at build time but cannot find logic bugs in your own code. SAST analyses your source code but cannot confirm whether a vulnerability is actually exploitable at runtime. DAST tests the running application but cannot pinpoint the exact line of code that needs fixing. IAST bridges the gap between static and dynamic analysis but requires a running application instrumented with an agent. A mature security programme layers all of them.</p>
+
+<div class="pipeline">
+  <div class="pipe-stage norm"><div class="pipe-icon">📋</div><span class="pipe-title">Plan &amp; Design</span><div class="pipe-tools">Threat Modelling<br>Security Req.</div></div>
+  <div class="pipe-stage sec"><div class="pipe-icon">💻</div><span class="pipe-title">Code</span><div class="pipe-tools">SAST · Secrets<br>IDE Scanning</div></div>
+  <div class="pipe-stage sec"><div class="pipe-icon">🏗️</div><span class="pipe-title">Build</span><div class="pipe-tools">SCA · SAST<br>Container Scan</div></div>
+  <div class="pipe-stage sec"><div class="pipe-icon">🧪</div><span class="pipe-title">Test / QA</span><div class="pipe-tools">DAST · IAST<br>Pen Testing</div></div>
+  <div class="pipe-stage norm"><div class="pipe-icon">🚀</div><span class="pipe-title">Release</span><div class="pipe-tools">SBOM · Sign<br>Policy Gates</div></div>
+  <div class="pipe-stage norm"><div class="pipe-icon">📡</div><span class="pipe-title">Monitor</span><div class="pipe-tools">Runtime WAF<br>Threat Intel</div></div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SAMM -->
+<!-- ============================================================ -->
+<h2 id="samm">3. About OWASP SAMM</h2>
+
+<p>Before diving into specific tools and techniques, it helps to have a framework for thinking about where you are and where you need to go. That is exactly what the <strong>OWASP Software Assurance Maturity Model (SAMM)</strong> provides.</p>
+
+<p>First published in 2009 and substantially revised in v2.0 (2020), SAMM is an open framework that helps organisations assess, plan, and continuously improve their software security posture [8][9]. Unlike prescriptive compliance standards that demand specific controls, SAMM is risk-driven: it helps you understand your current maturity level, define a realistic target, plan the steps to get there, and iterate every 3 to 12 months. You do not need to be at Level 3 in everything — you need to be at the right level for your risk profile.</p>
+
+<div class="callout blue"><strong>Core philosophy:</strong> SAMM does not prescribe a single toolchain or require Level 3 in everything. It provides a risk-driven roadmap: assess where you are, define where you need to be, plan how to get there, and iterate. The model recognises that a five-person startup and a 10,000-person bank have fundamentally different security needs — and that is fine.</div>
+
+<h3>3.1 The Five Business Functions: Interactive Model</h3>
+<p>SAMM v2.0 organises all security activities into <strong>5 Business Functions × 3 Security Practices = 15 practices total</strong>, each with <strong>2 Streams</strong> and <strong>3 Maturity Levels</strong>. The practice most relevant to this paper is <em>Security Testing</em> under the <em>Verification</em> business function, but as you will see, improvements in security testing often depend on progress in related practices like Secure Build, Defect Management, and Education &amp; Guidance. Click any practice below to explore it:</p>
+
+<div class="samm-grid" id="sammGrid"></div>
+<p style="font-size:.75rem;color:#888;font-style:italic;margin:4px 0 16px">Figure 2 – OWASP SAMM v2.0 interactive model. Click any practice. ★ = focus of this paper.</p>
+<div id="sammDetail" class="samm-detail"></div>
+
+<h3>3.2 Maturity Levels at a Glance</h3>
+<p>Each SAMM practice progresses through three maturity levels. Most organisations I have worked with start somewhere between Level 0 and Level 1. The jump from Level 1 to Level 2 (integrating automated scanning into CI/CD and blocking on critical findings) is where the biggest risk reduction happens per unit of effort. Level 3 is the domain of organisations with dedicated AppSec teams, where AI-assisted triage, SLA-driven remediation, and continuous adversarial testing become the norm.</p>
+
+<div class="maturity-scale">
+  <h4 style="margin-top:0">SAMM Maturity Progression — Security Testing Practice</h4>
+  <div class="maturity-levels">
+    <div class="ml-box l0"><span class="ml-num">0</span><span class="ml-name">Inactive</span><div class="ml-text">No or minimal security testing. Ad-hoc and undocumented.</div></div>
+    <div class="ml-box l1"><span class="ml-num">1</span><span class="ml-name">Initial</span><div class="ml-text">At least one automated tool running. Manual pen tests on high-risk systems.</div></div>
+    <div class="ml-box l2"><span class="ml-num">2</span><span class="ml-name">Structured</span><div class="ml-text">SCA + SAST + DAST integrated in CI/CD. Blocking on critical findings. Coverage tracked.</div></div>
+    <div class="ml-box l3"><span class="ml-num">3</span><span class="ml-name">Optimised</span><div class="ml-text">Full automation + IAST + AI triage. SLA-backed remediation. Metrics-driven. Continuous adversarial testing.</div></div>
+  </div>
+</div>
+
+<h3>3.3 How AI Accelerates SAMM Maturity</h3>
+<p>One of the most interesting effects of AI-powered security tools is how they compress the timeline for moving between maturity levels. Historically, the jump from Level 1 to Level 2 required significant investment in rule configuration, triage workflows, and developer training, because the false-positive rates of traditional tools were so high that teams drowned in noise before they could build sustainable processes. Tools like Semgrep Assistant and Snyk Code reduce that noise dramatically, making the L1-to-L2 transition achievable in months rather than years.</p>
+
+<p>The jump from Level 2 to Level 3 has traditionally been even harder, because it requires finding the kinds of bugs (business logic flaws, complex race conditions, subtle authorisation bypasses) that rule-based tools cannot express. This is precisely where AI reasoning systems like Claude Code Security, OpenAI Codex, and Endor Labs AURI change the equation. They find the bugs that previously required expensive manual pen testing or, more often, were simply never found at all.</p>
+
+<!-- ============================================================ -->
+<!-- SCA -->
+<!-- ============================================================ -->
+<h2 id="sca">4.1 Software Composition Analysis (SCA)</h2>
+
+<h3>The Problem: You Did Not Write Most of Your Code</h3>
+<p>Modern applications are <strong>80–90% open-source code</strong> [10]. That is not an exaggeration, it is a measured reality across virtually every tech stack. When you <code>npm install</code> a package, you are not just pulling in that package; you are pulling in its entire dependency tree, which can include hundreds or thousands of transitive dependencies, each written and maintained by different people with different security practices.</p>
+
+<p>This creates two distinct problems. The first is <strong>known vulnerabilities</strong>: a CVE is published against a library you depend on, and you need to know about it, assess whether it affects you, and update. This is the problem that traditional SCA tools have solved for years, and they do it well. The second problem is harder and more dangerous: <strong>malicious packages</strong>. In a supply chain attack, the threat is not a bug, it is intentional malware published to a package registry often disguised as a legitimate package through typosquatting or account compromise. No CVE exists because there is nothing to disclose; the package is working exactly as its author intended.</p>
+
+<p>The consequences of getting this wrong are severe. Log4Shell (CVE-2021-44228) demonstrated that a single vulnerability in a widely-used Java library could put half the internet at risk. Even more alarming was the Axios supply chain compromise of March 2026: attackers hijacked a maintainer's npm credentials and published backdoored versions (1.14.1 and 0.30.4) of the most popular HTTP client on npm (approximately 100 million weekly downloads), embedding a cross-platform Remote Access Trojan that deployed platform-specific payloads on Windows, macOS, and Linux [38][39][40]. The XZ Utils backdoor in 2024 showed that even meticulous open-source maintainers can be socially engineered. And supply chain attacks are accelerating: the number of malicious packages published to npm, PyPI, and other registries has increased by orders of magnitude year over year.</p>
+
+<div class="callout"><strong>March 2026:</strong> In the UNC6426 / Nx npm supply chain attack, threat actors weaponised a Pwn Request vulnerability to push packages containing a credential-stealing script that specifically targeted AI coding agents. Socket detected the malicious package within minutes of publication (before any CVE was assigned) [36]. This is the new reality: attacks designed to exploit automated development workflows, caught by tools that analyse behaviour rather than waiting for disclosure.</div>
+
+<h3>The Tools</h3>
+<div class="tool-grid">
+  <div class="tool-card"><div class="tool-name">Dependabot</div><div class="tool-tags"><span class="tag oss">Open Source</span><span class="tag free">Free</span></div><p>Native GitHub feature. Automated PRs for vulnerable dependencies. Supports 15+ ecosystems. Free for all repositories. The simplest way to start (if you are on GitHub and not running Dependabot, enable it today) [11].</p></div>
+  <div class="tool-card"><div class="tool-name">Renovate</div><div class="tool-tags"><span class="tag oss">Open Source</span><span class="tag free">Free</span></div><p>Highly configurable dependency-update bot with fine-grained scheduling and auto-merge rules. Self-hostable on GitHub, GitLab, and Bitbucket. The preferred choice for teams that need more control than Dependabot offers [12].</p></div>
+  <div class="tool-card"><div class="tool-name">Trivy</div><div class="tool-tags"><span class="tag oss">Open Source</span><span class="tag free">Free</span></div><p>All-in-one scanner covering OS packages, language dependencies, containers, IaC, and secrets. Excellent CI/CD integration across 20+ languages. A strong choice for teams that want breadth without vendor lock-in [13].</p></div>
+  <div class="tool-card"><div class="tool-name">Socket.dev</div><div class="tool-tags"><span class="tag ai">AI-Powered</span><span class="tag oss">OSS free tier</span></div><p>AI-native supply chain security. Instead of matching CVEs, Socket analyses package <em>behaviour</em> (network calls, filesystem access, obfuscated code) to detect malicious packages before any CVE is filed. Tracks 70+ risk signals. Socket Firewall blocks at install time. Protecting 10,000+ organisations [34][35].</p></div>
+  <div class="tool-card"><div class="tool-name">Endor Labs (AURI)</div><div class="tool-tags"><span class="tag ai">AI-Native</span><span class="tag com">Commercial</span></div><p>Function-level reachability analysis across 40+ languages. LLM-native malicious package detection. 92% false-positive reduction demonstrated at Atlassian, Cursor, Dropbox, and OpenAI. Fewer than 9.5% of flagged CVEs turn out to be actually reachable in application code (the rest is noise that Endor filters out) [29][31].</p></div>
+  <div class="tool-card"><div class="tool-name">Snyk Open Source</div><div class="tool-tags"><span class="tag ai">AI-Assisted</span><span class="tag com">Freemium</span></div><p>Proprietary vulnerability database that catches CVEs 47 days before NVD on average. Reachability analysis for Java and JavaScript. Auto-generated fix PRs with contextual risk scoring.</p></div>
+</div>
+
+<div class="ai-banner"><h4>🤖 Where AI Genuinely Advances SCA</h4><p>Traditional SCA tools answer a simple question: <em>"Do any of my dependencies have known CVEs?"</em> AI-powered SCA tools answer three harder questions: (1) <strong>Reachability</strong> — Is the vulnerable function actually called by my application, or is this alert noise? (2) <strong>Malicious intent</strong> — Is this package doing something it should not be, even though no CVE exists? (3) <strong>Prioritisation</strong> — Given everything we know about the CVE, the exploit landscape, and my specific usage, how urgently does this actually need to be fixed? The difference between drowning in thousands of CVE alerts and having a prioritised, actionable list of real risks is the difference AI makes in SCA.</p></div>
+
+<!-- ============================================================ -->
+<!-- SECRETS -->
+<!-- ============================================================ -->
+<h2 id="secrets">4.2 Secrets Scanning</h2>
+
+<h3>The Problem: Credentials That Escape Into the Wild</h3>
+<p>Of all the vulnerability classes we cover in this paper, leaked secrets may be the most preventable and the most damaging. An AWS access key committed to a public repository can be discovered and exploited in <strong>minutes</strong> (not days, not hours, minutes). Automated bots continuously scan public GitHub for credential patterns, and the window between a secret being pushed and a crypto-mining instance being spun up on your cloud account is vanishingly small.</p>
+
+<p>GitGuardian's 2025 report paints a stark picture: <strong>23.8 million secrets leaked on public GitHub</strong>, and <strong>70% of secrets leaked in 2022 are still active today</strong> [1][14]. That last statistic is perhaps the most alarming. It means that even when organisations know secrets have leaked, they often fail to rotate them. The tools exist to prevent this — the problem is adoption and discipline.</p>
+
+<p>The types of secrets that scanners detect include cloud provider keys (AWS, GCP, Azure), SaaS API tokens (Stripe, Twilio, Slack), database connection strings, OAuth client secrets, JWT signing keys, SSH private keys, and custom enterprise API keys. The challenge is that secret formats are not standardised — every provider invents their own token format, and developers sometimes obfuscate or split secrets across variables, making detection harder.</p>
+
+<p>This is a problem that sits at the intersection of tooling and culture. The best technical control is <strong>push protection</strong> (blocking a commit that contains a secret before it ever reaches the repository). But push protection only works if the detection engine can recognise the secret format. This is where AI enters the picture: LLMs can identify novel token formats, detect secrets that have been base64-encoded or split across string concatenation, and distinguish real API keys from test fixtures — reducing the alert fatigue that causes developers to ignore or disable secret scanners.</p>
+
+<h3>The Tools</h3>
+<div class="tool-grid">
+  <div class="tool-card"><div class="tool-name">GitHub Secret Scanning</div><div class="tool-tags"><span class="tag ai">AI-Assisted</span><span class="tag free">Free (public)</span></div><p>200+ partner patterns with push protection that blocks commits containing secrets. Copilot Secret Scanning uses AI-based pattern generation to identify custom token formats. Free for all public repositories [15].</p></div>
+  <div class="tool-card"><div class="tool-name">GitGuardian</div><div class="tool-tags"><span class="tag ai">AI-Assisted</span><span class="tag com">Freemium</span></div><p>350+ detectors covering the broadest range of secret types. Scans entire git history across all branches. Real-time alerting and NHI (Non-Human Identity) Governance for enterprise credential lifecycle management [1][14].</p></div>
+  <div class="tool-card"><div class="tool-name">TruffleHog</div><div class="tool-tags"><span class="tag oss">Open Source</span><span class="tag free">Free</span></div><p>Deep git history scanning with a distinctive feature: verified detectors that test whether discovered credentials are still valid against the issuing API. 700+ credential types supported. Knowing whether a leaked key is still active fundamentally changes your remediation urgency.</p></div>
+  <div class="tool-card"><div class="tool-name">Gitleaks</div><div class="tool-tags"><span class="tag oss">Open Source</span><span class="tag free">Free</span></div><p>Lightweight CLI with pre-commit hooks and TOML-based rule configuration. Zero external dependencies. The simplest way to add pre-commit secret scanning to any repository.</p></div>
+  <div class="tool-card"><div class="tool-name">Trivy</div><div class="tool-tags"><span class="tag oss">Open Source</span><span class="tag free">Free</span></div><p>Secrets scanning bundled alongside SCA, IaC, and container scanning in a single tool. Ideal for teams that want a unified scanner without managing multiple tools [13].</p></div>
+  <div class="tool-card"><div class="tool-name">Endor Labs AURI</div><div class="tool-tags"><span class="tag ai">AI-Native</span><span class="tag com">Commercial</span></div><p>Secrets scanning alongside SCA and SAST in a unified platform. MCP server integration intercepts secrets before they are committed in AI coding workflows (a critical capability as more code is generated by AI assistants) [32].</p></div>
+</div>
+
+<div class="ai-banner"><h4>🤖 Where AI Genuinely Advances Secrets Scanning</h4><p>Traditional regex-based scanners are effective for well-known formats (AWS keys have a recognisable prefix, for example), but they struggle with three scenarios where AI excels: (1) <strong>Novel formats</strong> — homegrown tokens with no standard pattern that a regex cannot anticipate; (2) <strong>Obfuscated secrets</strong> — credentials that have been base64-encoded, split across string concatenation, or stored in environment variable templates; (3) <strong>Context classification</strong> — distinguishing a real API key from a test fixture, a documentation example, or a hash that merely resembles a key. This last capability is what makes the difference between a tool developers trust and one they disable out of frustration.</p></div>
+
+<!-- ============================================================ -->
+<!-- SAST -->
+<!-- ============================================================ -->
+<h2 id="sast">4.3 Static Application Security Testing (SAST)</h2>
+
+<h3>The Problem: Finding Bugs in Your Own Code Before Attackers Do</h3>
+<p>If SCA protects you from other people's bugs and secrets scanning prevents credential leaks, SAST is about finding the security flaws in <em>your own code</em> (the code your team writes every day). This is arguably the hardest problem in application security, because the space of possible bugs is essentially infinite and deeply context-dependent.</p>
+
+<p>SAST tools analyse source code without executing it, using abstract syntax trees (ASTs), control-flow graphs, and taint analysis to trace untrusted input from its entry point (a user request, an API parameter, a file upload) to a dangerous sink (a database query, a system command, an HTML template). When they find a path from source to sink without proper sanitisation, they flag it as a potential vulnerability.</p>
+
+<p>The theory is elegant. The practice, historically, has been painful. Industry benchmarks consistently show that legacy SAST tools produce <strong>68–78% false-positive rates</strong>, and some teams report rates as high as 95% on production code [33]. This is not a minor annoyance, it is a programme-killing problem. When 7 out of 10 alerts are false positives, developers stop trusting the tool. They stop reading the alerts. They start marking findings as "won't fix" without investigation. Eventually, the tool becomes shelfware, and the real vulnerabilities hide in the noise.</p>
+
+<p>The root cause of this problem is that traditional SAST tools lack <em>understanding</em>. They can see that data flows from point A to point B, but they cannot understand whether the application's business logic makes that flow exploitable. They cannot read a comment explaining why a particular sanitisation approach is sufficient. They cannot look at git history to see that a similar bug was fixed in a related module but this instance was missed. They pattern-match; they do not reason.</p>
+
+<p>This is the gap that AI-powered SAST is closing. By combining traditional static analysis techniques with large language model reasoning, the new generation of tools can understand code in context reducing false positives, while simultaneously finding entire categories of bugs (business logic flaws, complex authorisation bypasses, subtle race conditions) that rule-based approaches cannot even express.</p>
+
+<h3>The Tools</h3>
+<div class="tool-grid">
+  <div class="tool-card"><div class="tool-name">Semgrep</div><div class="tool-tags"><span class="tag oss">OSS Core</span><span class="tag ai">AI-Assisted</span></div><p>The open-source rule engine that has become the industry standard for custom SAST rules. Semgrep Assistant adds LLM-powered triage, "memory" of past decisions (so it learns from your team's context), and auto-fix suggestions. Reduces false positives for 80% of reviewers across 6M+ findings analysed [17][23].</p></div>
+  <div class="tool-card"><div class="tool-name">Claude Code Security</div><div class="tool-tags"><span class="tag ai">AI-Native</span><span class="tag com">Commercial</span></div><p>Reasoning-based vulnerability scanner built on Anthropic's Claude Opus 4.6. Reads entire repositories including git history, traces cross-file data flows, and understands business logic constraints. Found 500+ decade-old bugs in production open-source projects (vulnerabilities that had survived every other form of analysis) [5][6].</p></div>
+  <div class="tool-card"><div class="tool-name">OpenAI Codex</div><div class="tool-tags"><span class="tag ai">AI-Native</span><span class="tag com">Commercial</span></div><p>OpenAI's code-specialised reasoning model, capable of deep security analysis alongside code generation. Semgrep confirmed Codex found real vulnerabilities across modern web applications. Excels at identifying injection vectors, logic errors, and insecure patterns through natural-language reasoning about code semantics rather than pattern matching [7][37].</p></div>
+  <div class="tool-card"><div class="tool-name">Endor Labs AI SAST</div><div class="tool-tags"><span class="tag ai">AI-Native</span><span class="tag com">Commercial</span></div><p>Multi-modal architecture combining rules, dataflow analysis, and LLM reasoning. Five specialist AI agents orchestrated by a Code API. 92% false-positive reduction. Detects IDOR vulnerabilities and misclassified SHA-1 usages that legacy tools cannot distinguish from benign code [30][31][33].</p></div>
+  <div class="tool-card"><div class="tool-name">GitHub CodeQL + Copilot Autofix</div><div class="tool-tags"><span class="tag ai">AI-Assisted</span><span class="tag com">GHAS</span></div><p>CodeQL's semantic code analysis engine combined with Copilot Autofix, which generates multi-file AI code changes for CodeQL alerts directly in pull requests. 88% accuracy with a 5% false-positive rate in benchmarks. The tightest integration for teams already on GitHub [18].</p></div>
+  <div class="tool-card"><div class="tool-name">Snyk Code</div><div class="tool-tags"><span class="tag ai">AI-Assisted</span><span class="tag com">Freemium</span></div><p>Trained on millions of open-source repositories with context-aware auto-fix generation. 85% accuracy, 8% FPR. Real-time IDE feedback gives developers security analysis as they type, not hours later in a CI pipeline.</p></div>
+</div>
+
+<div class="ai-banner"><h4>🤖 Where AI Genuinely Advances SAST</h4><p>AI-powered SAST tools do not just find more bugs, they find <em>different kinds</em> of bugs: (1) <strong>Business logic understanding</strong> — tracing permission checks across dozens of files and flagging endpoints where authorisation is missing or inconsistent; (2) <strong>Git history reasoning</strong> — finding patches that fixed a vulnerability in one location but left analogous code unfixed elsewhere; (3) <strong>Novel vulnerability classes</strong> — prompt injection in LLM-integrated applications, insecure model deserialisation, async race conditions that only manifest under specific timing; (4) <strong>Dramatic noise reduction</strong> — Endor Labs reduced false-positive rates from the industry-standard 68–78% to near-zero for design partners, making SAST actionable for the first time for many teams.</p></div>
+
+<div class="callout"><strong>A necessary caution:</strong> AI is not infallible. BaxBench found that 62% of AI-generated code solutions contain security vulnerabilities. The same AI that finds bugs in existing code can introduce new ones when generating fixes. All AI-suggested patches require mandatory human review (AI augments your security programme, it does not replace the human in the loop).</div>
+
+<!-- ============================================================ -->
+<!-- DAST -->
+<!-- ============================================================ -->
+<h2 id="dast">4.4 Dynamic Application Security Testing (DAST)</h2>
+
+<h3>The Problem: Theory vs. Reality</h3>
+<p>Everything we have discussed so far (SCA, secrets scanning, SAST) operates on source code and configuration files. These techniques answer the question: <em>"Could this be vulnerable?"</em> DAST answers a fundamentally different question: <em>"Is this actually exploitable right now?"</em></p>
+
+<p>DAST works by testing a <strong>running application</strong> from the outside, the same way an attacker would. It sends crafted HTTP requests like SQL injection payloads, cross-site scripting attempts, authentication bypass sequences, and analyses the responses to determine whether the application is vulnerable. Because it tests the actual deployed behaviour rather than the source code, DAST catches things that static analysis cannot: misconfigured security headers, server-side misconfigurations, vulnerabilities introduced by the runtime environment, and authentication weaknesses that only manifest when the application is running with real middleware and frameworks [19].</p>
+
+<p>The traditional limitation of DAST has been that it treats the application as a black box. It cannot see the source code, so when it finds a vulnerability, it can tell you <em>what endpoint is vulnerable</em> but not <em>which line of code to fix</em>. It also struggles with modern single-page applications (SPAs) that render content dynamically with JavaScript (a traditional crawler that only follows HTML links will miss most of the application's attack surface). And authenticated scanning has historically required manual configuration of login sequences that break whenever the UI changes.</p>
+
+<p>AI is addressing all three of these limitations. Modern AI-powered DAST tools can navigate SPAs the way a human tester would by clicking buttons, filling forms, handling multi-step authentication flows. They generate context-aware payloads based on parameter names and application behaviour rather than spraying generic wordlists. And they validate findings with enough intelligence to keep false-positive rates under 3%, making DAST results actionable without requiring a security expert to triage every alert.</p>
+
+<h3>The Tools</h3>
+<div class="tool-grid">
+  <div class="tool-card"><div class="tool-name">Burp Suite Pro / DAST</div><div class="tool-tags"><span class="tag ai">AI-Assisted</span><span class="tag com">Commercial</span></div><p>The industry standard for web application security testing. Burp AI unlocks AI-assisted payload generation in Intruder. BApp Store with 500+ extensions. The tool most pen testers reach for first. ~$475/yr Professional [20][27].</p></div>
+  <div class="tool-card"><div class="tool-name">ZAP by Checkmarx</div><div class="tool-tags"><span class="tag oss">Open Source</span><span class="tag free">Free</span></div><p>The most widely used free DAST tool in the world. YAML automation framework for CI/CD integration. 14,700+ GitHub stars. The default choice for teams that need DAST without a commercial budget [20][21].</p></div>
+  <div class="tool-card"><div class="tool-name">Invicti / Acunetix</div><div class="tool-tags"><span class="tag ai">AI-Assisted</span><span class="tag com">Commercial</span></div><p>Proof-Based Scanning auto-verifies vulnerabilities by safely exploiting them (so when Invicti reports a finding, it includes proof that the vulnerability is real, not theoretical). Near-zero false positive rate (&lt;2%) [21].</p></div>
+  <div class="tool-card"><div class="tool-name">Bright Security</div><div class="tool-tags"><span class="tag ai">AI-Powered</span><span class="tag com">Commercial</span></div><p>AI-powered validation engine that keeps false positives under 3%. Covers OWASP Top 10, API Security Top 10, and the newer LLM Top 10 (one of the few DAST tools that can test for prompt injection and other AI-specific vulnerabilities) [21].</p></div>
+  <div class="tool-card"><div class="tool-name">Shannon (Praetorian)</div><div class="tool-tags"><span class="tag ai">AI-Native</span><span class="tag com">Commercial</span></div><p>AI platform combining SAST-style code review with DAST-style runtime probing. Continuously monitors APIs for new attack surfaces and reasons about multi-step exploitation chains (bridging the gap between static findings and runtime confirmation).</p></div>
+  <div class="tool-card"><div class="tool-name">Terra Security</div><div class="tool-tags"><span class="tag ai">AI-Native</span><span class="tag com">Commercial</span></div><p>Agentic AI DAST (the first tool where AI agents interact with SPAs the way a human pen tester would, navigating JavaScript-rendered UI and handling complex multi-step authentication flows autonomously) [19].</p></div>
+</div>
+
+<div class="ai-banner"><h4>🤖 Where AI Genuinely Advances DAST</h4><p>The traditional DAST workflow: configure a scan, wait hours, triage hundreds of findings... is being fundamentally reimagined: (1) <strong>Intelligent crawling</strong> implementations provide with AI agents that navigate SPAs like a human, clicking through JavaScript-rendered UI and handling dynamic content; (2) <strong>Context-aware payloads</strong> instead of spraying generic attack strings. AI generates targeted inputs informed by parameter names, API schemas, and observed application behaviour; (3) <strong>Improved validation and triage</strong> as AI distinguishes real vulnerabilities from benign responses, cutting false-positive rates to under 3%; (4) <strong>Business logic testing</strong> providing AI agents which can simulate multi-step attack chains (add item to cart, change price, checkout) that traditional scanners cannot even conceptualise.</p></div>
+
+<!-- ============================================================ -->
+<!-- IAST -->
+<!-- ============================================================ -->
+<h2 id="iast">4.5 Interactive Application Security Testing (IAST)</h2>
+
+<h3>The Problem: Bridging the Gap Between Static and Dynamic</h3>
+<p>If you have been reading this paper sequentially, you may have noticed a tension between SAST and DAST. SAST analyses source code and can point to the exact line that needs fixing, but it suffers from high false-positive rates because it cannot confirm whether a vulnerability is actually exploitable at runtime. DAST tests the running application and confirms real exploitability, but it cannot tell you which line of code to fix. Each technique has a blind spot that the other covers, which naturally raises the question: what if you could combine them?.</p>
+
+<p>That is exactly what IAST does. Interactive Application Security Testing works by instrumenting the application from within. In order to get that instrumentation a lightweight agent (typically a library or JVM agent) monitors actual data flows, memory operations, and library usage <strong>in real time during test execution</strong>. When your existing functional tests or QA suite exercises a code path, the IAST agent observes the internal state of the application and reports vulnerabilities with both runtime confirmation and line-of-code precision [23][31].</p>
+
+<p>The result is near-zero false positives — because IAST only reports vulnerabilities in code paths that are <em>actually executed</em>. If your tests do not exercise a particular endpoint, IAST will not find bugs there (that is what SAST and DAST are for). But for the code paths it does observe, IAST provides the highest-confidence findings of any automated technique.</p>
+
+<p>IAST is also uniquely valuable for validating SCA findings. A traditional SCA tool might tell you that you depend on a library with a known CVE; but is the vulnerable function actually called during your application's execution? IAST can answer that question definitively by observing library calls at runtime, turning a theoretical SCA alert into either a confirmed risk or a safe dismissal.</p>
+
+<table><thead><tr><th>Dimension</th><th>SAST</th><th>DAST</th><th>IAST</th></tr></thead>
+<tbody>
+<tr><td>Runs on</td><td>Source code</td><td>Running app (external)</td><td>Running app (internal)</td></tr>
+<tr><td>When in SDLC</td><td>Code / build</td><td>Test / staging</td><td>Test / QA (CI/CD native)</td></tr>
+<tr><td>False positive rate</td><td>High (68–78%)</td><td>Medium (15–25%)</td><td>Very low (&lt;5%)</td></tr>
+<tr><td>Line-of-code precision</td><td>Yes</td><td>No</td><td>Yes</td></tr>
+<tr><td>Runtime reachability</td><td>No</td><td>Partial</td><td>Yes</td></tr>
+</tbody></table>
+
+<h3>The Tools</h3>
+<div class="tool-grid">
+  <div class="tool-card"><div class="tool-name">Contrast Assess</div><div class="tool-tags"><span class="tag com">Commercial</span><span class="tag free">CE Free (1 app)</span></div><p>The pioneer of IAST. Agents available for Java, .NET, Node.js, Python, Ruby, and Go. Community Edition free for 1 app / 5 users (a genuine way to evaluate IAST at zero cost before committing to a commercial licence) [24].</p></div>
+  <div class="tool-card"><div class="tool-name">HCL AppScan IAST</div><div class="tool-tags"><span class="tag ai">AI-Assisted</span><span class="tag com">Commercial</span></div><p>AI Agentic Triage synthesises IAST, DAST, and SAST findings into consolidated remediation tickets, addressing the common problem of the same vulnerability being reported by three different tools as three separate issues [26].</p></div>
+  <div class="tool-card"><div class="tool-name">Invicti Shark IAST</div><div class="tool-tags"><span class="tag ai">AI-Assisted</span><span class="tag com">Commercial</span></div><p>Bundled with Invicti's DAST engine. Maps runtime-discovered attack surfaces back to source code. The combined DAST + IAST approach provides both external exploitability confirmation and internal code-level precision [21].</p></div>
+  <div class="tool-card"><div class="tool-name">Aikido Security</div><div class="tool-tags"><span class="tag ai">AI-Powered</span><span class="tag free">Free tier</span></div><p>Unified platform combining SAST, SCA, IAST, and secrets scanning. Runtime reachability data from the IAST agent trims SCA findings to only reachable code. AI Autofix generates pull request remediation directly [27].</p></div>
+  <div class="tool-card"><div class="tool-name">NowSecure (Mobile IAST)</div><div class="tool-tags"><span class="tag ai">AI-Powered</span><span class="tag com">Commercial</span></div><p>Specialised in mobile application security. AI-Navigator uses a vision-based LLM to navigate mobile app authentication flows (handling CAPTCHAs, biometric prompts, and complex multi-screen logins), reducing unauthenticated coverage gaps by up to 95% [28].</p></div>
+  <div class="tool-card"><div class="tool-name">New Relic IAST</div><div class="tool-tags"><span class="tag ai">AI-Assisted</span><span class="tag com">Commercial</span></div><p>IAST integrated with APM observability. Security findings surfaced alongside performance data, error rates, and trace data in the same platform your engineering team already uses for operations [25].</p></div>
+</div>
+
+<div class="ai-banner"><h4>🤖 Where AI Genuinely Advances IAST</h4><p>IAST already has the lowest false-positive rate of any automated technique, so AI's contribution here is less about accuracy and more about coverage and correlation: (1) <strong>Automated authentication</strong> — vision-based LLMs navigate login flows that previously required manual scripting, dramatically increasing the percentage of the application that gets tested; (2) <strong>Cross-tool correlation</strong> — AI merges IAST, DAST, and SAST findings into deduplicated, prioritised remediation tickets instead of three separate alert streams; (3) <strong>Reachability-aware SCA</strong> — IAST runtime data definitively answers the question "is this vulnerable library function actually called?", turning theoretical SCA alerts into confirmed or dismissed findings; (4) <strong>Self-healing mitigation</strong> — emerging research uses IAST telemetry to auto-apply WAF rules when a vulnerability is confirmed at runtime, buying time while a proper fix is developed.</p></div>
+
+<!-- ============================================================ -->
+<!-- CONCLUSIONS -->
+<!-- ============================================================ -->
+<hr>
+
+<h2 id="conclusions">5. Conclusions &amp; Key Takeaways</h2>
+
+<p>If there is one thing we hope this paper makes clear, it is this: the security testing landscape has fundamentally changed, and the organisations that adapt will have an enormous advantage over those that do not.</p>
+
+<p>For years, security testing existed in an uncomfortable equilibrium. Automated tools caught the low-hanging fruit like known CVEs in dependencies, hard-coded credentials with recognisable patterns, textbook injection vulnerabilities. Everything else required manual pen testing: expensive, slow, and inherently unscalable. Teams accepted high false-positive rates from SAST tools because the alternative was no automated code analysis at all. They ran DAST scans quarterly because continuous scanning was too noisy to be useful. They tracked SAMM maturity levels and set ambitious targets, but the tooling often could not deliver on the promise.</p>
+
+<p>AI has broken that equilibrium. Not by replacing the existing techniques (SCA, secrets scanning, SAST, DAST, and IAST each still serve a distinct and necessary purpose) but making each one dramatically more effective. Reachability analysis turns thousands of SCA alerts into a manageable list of actual risks. LLM-powered triage cuts SAST false positives from 70% to near-zero. AI agents navigate SPAs and handle authentication in DAST scans that previously required hours of manual configuration. And the same AI reasoning that powers these tools can find entirely new categories of bugs (business logic flaws, subtle authorisation bypasses, cross-file data flow vulnerabilities) that no rule-based tool has ever been able to express.</p>
+
+<p>But AI is also a dual-use technology. The same models that help defenders find vulnerabilities help attackers find them too. Patch windows are shrinking from months to days. Supply chain attacks are becoming more sophisticated, with malicious packages specifically targeting AI coding workflows. The cost of <em>not</em> having a modern, layered security testing programme is higher than it has ever been.</p>
+
+<h3>Practical Recommendations</h3>
+
+<table><thead><tr><th>#</th><th>Takeaway</th><th>Priority</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><strong>Assume the clock is ticking.</strong> Any unpatched vulnerability in your dependencies is a candidate for AI-assisted exploitation. The window between disclosure and weaponisation is collapsing. Automate your patching pipeline and measure your mean time to remediate.</td><td>🔴 Critical</td></tr>
+<tr><td>2</td><td><strong>Layer your testing techniques.</strong> SCA, secrets scanning, SAST, DAST, and IAST each find different vulnerability classes. No single tool covers everything. Run them in combination, embedded in CI/CD, and let their strengths compensate for each other's blind spots.</td><td>🔴 Critical</td></tr>
+<tr><td>3</td><td><strong>Use OWASP SAMM to benchmark and plan.</strong> Assess your current maturity honestly, target Level 2 within 6 months and Level 3 within 18 months in the Security Testing practice. SAMM gives you a roadmap; the tools in this paper give you the means to follow it.</td><td>🔴 Critical</td></tr>
+<tr><td>4</td><td><strong>Start with the free wins.</strong> Enable Dependabot or Renovate for SCA. Activate GitHub push protection for secrets. Run ZAP in your CI/CD pipeline for DAST. These are free, take hours to set up, and eliminate entire classes of risk immediately.</td><td>🟠 High</td></tr>
+<tr><td>5</td><td><strong>Add behavioural SCA alongside CVE-matching SCA.</strong> Tools like Socket.dev and Endor Labs catch malicious packages that traditional SCA cannot see (because there is no CVE to match against). Supply chain attacks are accelerating, and CVE databases cannot keep pace.</td><td>🟠 High</td></tr>
+<tr><td>6</td><td><strong>Add an AI reasoning layer to SAST.</strong> Claude Code Security, OpenAI Codex, Endor Labs AI SAST, and Semgrep Assistant find IDOR, logic bugs, and authorisation bypasses that rule-based tools systematically miss. If your current SAST tool has a high false-positive rate, an AI layer will make it actionable.</td><td>🟠 High</td></tr>
+<tr><td>7</td><td><strong>Do not discard traditional tools.</strong> Rule-based SAST and signature-based SCA provide deterministic, auditable, reproducible results that compliance frameworks require. AI tools are additive (they complement traditional tools, they do not replace them).</td><td>🟡 Medium</td></tr>
+<tr><td>8</td><td><strong>Evaluate IAST for QA-stage coverage.</strong> Contrast CE is free for 1 app / 5 users. IAST piggybacks on your existing functional tests, providing the highest-confidence findings at zero additional testing effort. It also validates SCA findings through runtime reachability.</td><td>🟡 Medium</td></tr>
+</tbody></table>
+
+<div class="callout green"><strong>The bottom line:</strong> Attackers with API access to frontier AI models can enumerate vulnerabilities in your dependencies and applications continuously, at scale, around the clock. Defenders with the same access — and a SAMM-aligned testing programme — can find and fix those vulnerabilities first. The tooling is available; much of it is free or freemium. The advantage belongs to those who use it systematically, layer it intelligently, and treat security testing not as a quarterly obligation but as a continuous, AI-augmented practice woven into every stage of the development lifecycle.</div>
+
+<!-- ============================================================ -->
+<!-- REFERENCES -->
+<!-- ============================================================ -->
+<div class="references" id="references">
+<h2>6. References</h2>
+<ul class="ref-list">
+<li><span class="ref-num">[1]</span> GitGuardian, "State of Secrets Sprawl 2025." <a href="https://blog.gitguardian.com/secret-scanning-tools/">gitguardian.com</a></li>
+<li><span class="ref-num">[2]</span> TrendMicro, "Introducing AESIR," Jan 2026. <a href="https://www.trendmicro.com/en_us/research/26/a/aesir.html">trendmicro.com</a></li>
+<li><span class="ref-num">[3]</span> AISLE, "AI Found 12/12 OpenSSL Zero-Days," Jan 2026. <a href="https://www.lesswrong.com/posts/7aJwgbMEiKq5egQbd">lesswrong.com</a></li>
+<li><span class="ref-num">[4]</span> B. Schneier, "AI Found Twelve OpenSSL Vulns," Feb 2026. <a href="https://www.schneier.com/blog/archives/2026/02/ai-found-twelve-new-vulnerabilities-in-openssl.html">schneier.com</a></li>
+<li><span class="ref-num">[5]</span> Anthropic, "Claude Code Security," Feb 2026. <a href="https://www.anthropic.com/news/claude-code-security">anthropic.com</a></li>
+<li><span class="ref-num">[6]</span> VentureBeat, "Anthropic Claude Code Security," Feb 2026. <a href="https://venturebeat.com/security/anthropic-claude-code-security-reasoning-vulnerability-hunting">venturebeat.com</a></li>
+<li><span class="ref-num">[7]</span> Semgrep, "Finding Vulnerabilities Using Claude Code and OpenAI Codex," 2025. <a href="https://semgrep.dev/blog/2025/finding-vulnerabilities-in-modern-web-apps-using-claude-code-and-openai-codex/">semgrep.dev</a></li>
+<li><span class="ref-num">[8]</span> OWASP SAMM, "The Model v2.0." <a href="https://owaspsamm.org/model/">owaspsamm.org</a></li>
+<li><span class="ref-num">[9]</span> OWASP SAMM, "Quick Start Guide." <a href="https://owaspsamm.org/guidance/quick-start-guide/">owaspsamm.org</a></li>
+<li><span class="ref-num">[10]</span> OWASP, "Free for Open Source AppSec Tools." <a href="https://owasp.org/www-community/Free_for_Open_Source_Application_Security_Tools">owasp.org</a></li>
+<li><span class="ref-num">[11]</span> Aikido, "Top GitHub Security Tools," 2025. <a href="https://www.aikido.dev/blog/top-github-security-tools">aikido.dev</a></li>
+<li><span class="ref-num">[12]</span> Renovate, "Automated Dependency Updates." <a href="https://github.com/renovatebot/renovate">github.com/renovatebot</a></li>
+<li><span class="ref-num">[13]</span> Aqua Security, "Trivy." <a href="https://github.com/aquasecurity/trivy">github.com/aquasecurity/trivy</a></li>
+<li><span class="ref-num">[14]</span> GitGuardian, "Secret Scanning Tools 2026." <a href="https://blog.gitguardian.com/secret-scanning-tools/">gitguardian.com</a></li>
+<li><span class="ref-num">[15]</span> Equinor AppSec, "GitHub Advanced Security Setup." <a href="https://equinor.github.io/appsec/toolbox/github-advanced-security/setup/">equinor.github.io</a></li>
+<li><span class="ref-num">[16]</span> Mend.io, "Best SAST Tools: Top 10," Nov 2025. <a href="https://www.mend.io/blog/best-sast-tools-top-10-solutions/">mend.io</a></li>
+<li><span class="ref-num">[17]</span> we45, "How Semgrep Combines AI and Static Analysis." <a href="https://www.we45.com/post/how-semgrep-combines-ai-and-static-analysis-for-smarter-security-scans">we45.com</a></li>
+<li><span class="ref-num">[18]</span> sanj.dev, "Best AI Code Security Tools 2025." <a href="https://sanj.dev/post/ai-code-security-tools-comparison">sanj.dev</a></li>
+<li><span class="ref-num">[19]</span> Terra Security, "Top 10 DAST Tools 2025." <a href="https://www.terra.security/blog/top-10-dast-dynamic-application-security-testing-tools-for-2025">terra.security</a></li>
+<li><span class="ref-num">[20]</span> AppSec Santa, "Burp Suite vs ZAP 2026." <a href="https://appsecsanta.com/dast-tools/burp-suite-vs-zap">appsecsanta.com</a></li>
+<li><span class="ref-num">[21]</span> AppSec Santa, "ZAP Alternatives," Mar 2026. <a href="https://appsecsanta.com/dast-tools/zap-alternatives">appsecsanta.com</a></li>
+<li><span class="ref-num">[22]</span> StackHawk, "Top 5 Burp Alternatives." <a href="https://www.stackhawk.com/blog/top-5-burp-suite-alternatives-in-2025">stackhawk.com</a></li>
+<li><span class="ref-num">[23]</span> Black Duck, "What Is IAST?" Oct 2025. <a href="https://www.blackduck.com/glossary/what-is-iast.html">blackduck.com</a></li>
+<li><span class="ref-num">[24]</span> OWASP, "Free for OSS AppSec — IAST." <a href="https://owasp.org/www-community/Free_for_Open_Source_Application_Security_Tools">owasp.org</a></li>
+<li><span class="ref-num">[25]</span> New Relic, "IAST." <a href="https://newrelic.com/platform/application-security">newrelic.com</a></li>
+<li><span class="ref-num">[26]</span> HCL Software, "HCL AppScan IAST." <a href="https://www.hcl-software.com/appscan/solutions/interactive-application-security-testing-iast">hcl-software.com</a></li>
+<li><span class="ref-num">[27]</span> Aikido, "Best IAST Tools," Sep 2025. <a href="https://www.aikido.dev/blog/top-iast-tools">aikido.dev</a></li>
+<li><span class="ref-num">[28]</span> AIM Multiple, "Top 10 IAST Tools." <a href="https://aimultiple.com/iast-tools">aimultiple.com</a></li>
+<li><span class="ref-num">[29]</span> Endor Labs, "AURI Platform." <a href="https://www.endorlabs.com/platform">endorlabs.com</a></li>
+<li><span class="ref-num">[30]</span> PR Newswire, "Endor Labs AI-Native SAST," Nov 2025. <a href="https://www.prnewswire.com/news-releases/endor-labs-debuts-ai-native-multi-modal-sast-302619629.html">prnewswire.com</a></li>
+<li><span class="ref-num">[31]</span> Intellyx, "Endor Labs Reinvents SAST/SCA," Dec 2025. <a href="https://intellyx.com/2025/12/05/endor-labs-appsec-platform-that-reinvents-sast-and-sca-with-ai-agents/">intellyx.com</a></li>
+<li><span class="ref-num">[32]</span> Endor Labs, "AURI for Developers." <a href="https://www.endorlabs.com/platform/developer">endorlabs.com</a></li>
+<li><span class="ref-num">[33]</span> Endor Labs, "AI SAST That Thinks Like a Security Engineer." <a href="https://www.endorlabs.com/learn/introducing-ai-sast-that-thinks-like-a-security-engineer">endorlabs.com</a></li>
+<li><span class="ref-num">[34]</span> Socket, "Secure Your Dependencies." <a href="https://socket.dev/">socket.dev</a></li>
+<li><span class="ref-num">[35]</span> ALMtoolbox, "Socket Security Overview," Dec 2025. <a href="https://www.almtoolbox.com/blog/socket-security-overview/">almtoolbox.com</a></li>
+<li><span class="ref-num">[36]</span> The Hacker News, "UNC6426 Nx npm Supply-Chain Attack," Mar 2026. <a href="https://thehackernews.com/2026/03/unc6426-exploits-nx-npm-supply-chain.html">thehackernews.com</a></li>
+<li><span class="ref-num">[37]</span> OpenAI, "Codex — AI System for Code." <a href="https://openai.com/index/openai-codex/">openai.com</a></li>
+<li><span class="ref-num">[38]</span> GitHub, "Axios Issue #10604 — Compromised npm Versions," Mar 2026. <a href="https://github.com/axios/axios/issues/10604">github.com/axios</a></li>
+<li><span class="ref-num">[39]</span> Elastic Security Labs, "Axios: One RAT to Rule Them All," Apr 2026. <a href="https://www.elastic.co/security-labs/axios-one-rat-to-rule-them-all">elastic.co</a></li>
+<li><span class="ref-num">[40]</span> Microsoft Security Blog, "Mitigating the Axios npm Supply Chain Compromise," Apr 2026. <a href="https://www.microsoft.com/en-us/security/blog/2026/04/01/mitigating-the-axios-npm-supply-chain-compromise/">microsoft.com</a></li>
+</ul>
+</div>
+<div class="footer">© 2026 Smallpdf AG · Security Engineering · Internal use and approved external distribution only.<br>March 2026 · v1.2 · OWASP SAMM v2.0 aligned</div>
+</div>
+
+<script>
+(function(){
+  const PRACTICES = {"strategy":{"title":"Strategy & Metrics","desc":"Establishes a software security programme with a defined roadmap, risk tolerance, and measurable KPIs aligned to business objectives.","a":{"name":"Stream A – Create and Promote","levels":["Identify a security champion per team; track security debt informally.","Publish a security strategy aligned to business risk; track metrics quarterly.","Formal security programme with exec sponsorship, OKRs, and board-level reporting."]},"b":{"name":"Stream B – Measure and Improve","levels":["Collect basic vulnerability counts per project.","Define SLAs for vulnerability remediation and measure compliance.","Use trend data and benchmarks (SAMM Benchmark Report) to drive continuous improvement."]}},"policy":{"title":"Policy & Compliance","desc":"Ensures internal software security policies exist and are enforced, and that the organisation meets external regulatory requirements (GDPR, PCI-DSS, SOC2, ISO 27001).","a":{"name":"Stream A – Policy & Standards","levels":["Document basic security requirements for projects.","Published, reviewed security policies; developers trained on key requirements.","Policy enforcement automated through tooling; non-compliant builds are blocked in CI/CD."]},"b":{"name":"Stream B – Compliance Management","levels":["Identify regulatory obligations and map to internal controls informally.","Formally track compliance status per requirement; report gaps to leadership.","Compliance evidence collection integrated into CI/CD pipelines automatically."]}},"training":{"title":"Education & Guidance","desc":"Ensures developers, architects, and ops teams have the security knowledge to produce secure software and respond appropriately to security findings.","a":{"name":"Stream A – Training & Awareness","levels":["Offer ad-hoc security training on request.","Role-based security training delivered annually; completion tracked.","Continuous personalised learning paths with post-training competency checks."]},"b":{"name":"Stream B – Guidance & Reference","levels":["Maintain a basic list of secure coding guidelines.","Developer-accessible security knowledge base with language-specific code examples.","Guidance embedded in IDEs and CI/CD feedback; AI-assisted secure coding hints."]}},"threat":{"title":"Threat Assessment","desc":"Identifies and prioritises security risks for each application through structured threat modelling — ensuring controls address real threats, not just theoretical ones.","a":{"name":"Stream A – Application Risk Profile","levels":["Classify applications by data sensitivity and risk level.","Maintain updated risk profiles per application; factor into security investment.","Risk profiles auto-enriched from asset inventory and threat intelligence feeds."]},"b":{"name":"Stream B – Threat Modelling","levels":["Perform ad-hoc threat modelling on high-risk projects.","Standard methodology (STRIDE, PASTA) for all significant releases.","Automated threat model generation from architecture diagrams; integrated with backlog."]}},"reqts":{"title":"Security Requirements","desc":"Ensures security and privacy requirements are defined as first-class software requirements, not afterthoughts bolted on after development.","a":{"name":"Stream A – Software Requirements","levels":["Capture basic security requirements in user stories on request.","Standard security requirements catalogue required for new features.","Security requirements automatically derived from threat models and regulatory mappings."]},"b":{"name":"Stream B – Integration with DevOps","levels":["Add security acceptance criteria to key user stories.","Security requirements linked to test cases; coverage measured.","Security requirements enforced as policy gates in CI/CD pipelines."]}},"arch":{"title":"Security Architecture","desc":"Ensures systems are designed with security principles (defence-in-depth, least privilege, secure defaults) from the start, reducing attack surface before any code is written.","a":{"name":"Stream A – Architecture Design","levels":["Use established security patterns and frameworks informally.","Reference a security architecture library for all new designs.","Approved security architecture patterns enforced via architecture-as-code checks in CI/CD."]},"b":{"name":"Stream B – Technology Management","levels":["Maintain an informal list of approved third-party components.","Formal approved technology list; new additions reviewed for security risk.","Continuous monitoring of technology stack for newly disclosed vulnerabilities and licence risks."]}},"build":{"title":"Secure Build","desc":"Ensures the build pipeline itself is secure — covering dependency management, SAST, build environment hardening, and reproducible builds with provenance.","a":{"name":"Stream A – Build Process","levels":["Check critical dependencies for known vulnerabilities on request.","SCA and SAST integrated into CI/CD; builds blocked on critical CVEs.","SBOM generation, dependency pinning, and provenance attestation (SLSA Level 3) required."]},"b":{"name":"Stream B – Software Dependencies","levels":["Track third-party dependencies informally; update reactively.","Automate dependency update PRs (Dependabot/Renovate); enforce licence policy.","Dependency firewall blocking malicious packages at install time (e.g., Socket Firewall)."]}},"deploy":{"title":"Secure Deployment","desc":"Ensures deployments are hardened, secrets managed securely, and infrastructure configuration validated before reaching production.","a":{"name":"Stream A – Deployment Process","levels":["Manual deployment checklist covering key security controls.","Automated deployment with IaC; deployments gated on security checks.","Zero-trust deployment model; all artefacts signed and verified; canary releases monitored."]},"b":{"name":"Stream B – Secret Management","levels":["Store secrets in a dedicated secrets manager (Vault, AWS Secrets Manager).","Secrets rotated automatically; all access audited.","Zero-secrets-in-code enforced by push protection; dynamic secrets with short TTLs."]}},"defect":{"title":"Defect Management","desc":"Ensures security defects are tracked, prioritised, and remediated within defined SLAs — and root causes addressed to prevent recurrence.","a":{"name":"Stream A – Defect Tracking","levels":["Log all security defects in an issue tracker.","Classify by severity; define and measure SLA compliance.","Automated defect creation from scanning tools; MTTR tracked; trend data drives investment."]},"b":{"name":"Stream B – Metrics & Feedback","levels":["Report vulnerability counts per sprint informally.","Share security KPIs with engineering and leadership monthly.","Root-cause analysis feeds back into developer training and architecture decisions."]}},"archverif":{"title":"Architecture Analysis","desc":"Reviews whether system architecture implements the required security controls — through threat model validation, design reviews, and architecture conformance testing.","a":{"name":"Stream A – Architecture Reviews","levels":["Ad-hoc architecture reviews for high-risk projects.","Structured security design reviews for all significant changes.","Architecture conformance checks automated (fitness functions in CI/CD)."]},"b":{"name":"Stream B – Compliance Verification","levels":["Manually verify key security controls exist in deployed systems.","Periodic audits of deployed architecture vs. approved design.","Continuous monitoring of runtime architecture for configuration drift."]}},"rdtest":{"title":"Requirements-Driven Testing","desc":"Derives security test cases directly from requirements and threat models — ensuring testing is purposeful and covers the threats identified during design.","a":{"name":"Stream A – Control Verification","levels":["Test security controls manually when triggered by a requirement.","Standard test suite derived from security requirements; run in CI/CD.","Auto-generated security test cases from threat models; integrated with BDD/TDD."]},"b":{"name":"Stream B – Misuse / Abuse Cases","levels":["Define basic negative test cases (what should NOT happen).","Develop misuse cases from threat model; maintained alongside functional tests.","AI-generated abuse case simulation covering novel attack patterns."]}},"sectest":{"title":"Security Testing ★ (Focus of this paper)","desc":"Covers automated security testing through SCA, secrets scanning, SAST, DAST, and IAST — the core practice addressed in detail throughout this white paper.","a":{"name":"Stream A – Scalable Baseline (Automated Tools)","levels":["Run at least one automated scanner (SAST or DAST) on a subset of applications. Results reviewed manually and informally.","SCA, SAST, and DAST integrated into all CI/CD pipelines. Critical findings block deployments. Coverage metrics tracked.","Full automation across all techniques (SCA + Secrets + SAST + DAST + IAST). AI-assisted triage. SLA-driven remediation. False-positive rates monitored continuously."]},"b":{"name":"Stream B – Deep Understanding (Manual & Targeted)","levels":["Penetration tests performed on high-risk applications at least annually.","Regular pen tests across all production applications; findings tracked to closure.","Continuous adversarial testing with AI-assisted exploit validation; red team exercises feeding back into SAMM improvements."]}},"incident":{"title":"Incident Management","desc":"Ensures the organisation can detect, respond to, and recover from security incidents in a timely manner, minimising impact and enabling post-incident learning.","a":{"name":"Stream A – Incident Detection","levels":["Document basic incident response procedures.","Automated alerting integrated with SIEM.","AI-assisted anomaly detection with playbook automation and automated triage."]},"b":{"name":"Stream B – Incident Response","levels":["Assign IR responsibilities; practice tabletop exercises.","Regular IR drills; clear escalation paths and communication plans.","24/7 SOC with AI-powered threat correlation and automated containment."]}},"envmgmt":{"title":"Environment Management","desc":"Ensures runtime environments (cloud, containers, Kubernetes) are hardened, patched, and monitored — with configuration managed as code.","a":{"name":"Stream A – Configuration Hardening","levels":["Apply basic security baselines (CIS Benchmarks) to production.","Enforce hardened configuration via IaC; scan IaC templates for misconfigurations.","Continuous CSPM with drift detection and auto-remediation."]},"b":{"name":"Stream B – Patch Management","levels":["Patch critical vulnerabilities reactively when notified.","Patch SLA defined; compliance tracked and reported.","Automated patch deployment with runtime verification; AI-assisted risk prioritisation."]}},"opmgmt":{"title":"Operational Management","desc":"Ensures data and operational security best practices are followed in production — covering data protection, privacy, resilience, and business continuity.","a":{"name":"Stream A – Data Protection","levels":["Classify data assets; apply basic encryption at rest and in transit.","Data classification-driven controls; annual privacy impact assessments.","AI-assisted data discovery and classification; automated DLP enforcement."]},"b":{"name":"Stream B – System Resiliency","levels":["Disaster recovery procedures documented and tested annually.","Automated backup validation; RTO/RPO tracked.","Chaos engineering practice with automated resilience scoring."]}}};
+  const BFS       = [{"id":"gov","icon":"🏛️","label":"Governance","color":"#1a3a5c","practices":[{"id":"strategy","label":"Strategy & Metrics"},{"id":"policy","label":"Policy & Compliance"},{"id":"training","label":"Education & Guidance"}]},{"id":"design","icon":"🎨","label":"Design","color":"#255080","practices":[{"id":"threat","label":"Threat Assessment"},{"id":"reqts","label":"Security Requirements"},{"id":"arch","label":"Security Architecture"}]},{"id":"impl","icon":"⚙️","label":"Implementation","color":"#c93515","practices":[{"id":"build","label":"Secure Build"},{"id":"deploy","label":"Secure Deployment"},{"id":"defect","label":"Defect Management"}]},{"id":"verif","icon":"🔍","label":"Verification ★","color":"#e8401a","practices":[{"id":"archverif","label":"Architecture Analysis"},{"id":"rdtest","label":"Requirements-Driven Testing"},{"id":"sectest","label":"Security Testing ★"}]},{"id":"ops","icon":"🛡️","label":"Operations","color":"#1a5c4a","practices":[{"id":"incident","label":"Incident Management"},{"id":"envmgmt","label":"Environment Management"},{"id":"opmgmt","label":"Operational Management"}]}];
+  const ML_COLORS = ["#4a9ade","#e8941a","#e8401a"];
+  const ML_LABELS = ["Level 1 — Initial","Level 2 — Structured","Level 3 — Optimised"];
+  let selected = "sectest";
+
+  function renderGrid(){
+    const grid = document.getElementById('sammGrid');
+    grid.innerHTML = BFS.map(bf=>`
+      <div style="background:${bf.color}">
+        <div class="samm-bf-header">${bf.icon} ${bf.label}</div>
+        <div class="samm-bf-body">
+          ${bf.practices.map(pr=>`
+            <div class="samm-pr${pr.id===selected?' active':''}"
+                 onclick="selectPractice('${pr.id}')">${pr.label}</div>
+          `).join('')}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderDetail(){
+    const p = PRACTICES[selected];
+    if(!p) return;
+    const streams = [p.a,p.b].map(s=>`
+      <div class="stream-box">
+        <div class="stream-name">${s.name}</div>
+        ${s.levels.map((l,i)=>`
+          <div class="ml-row">
+            <div class="ml-badge" style="background:${ML_COLORS[i]}">L${i+1}</div>
+            <div>
+              <div class="ml-label">${ML_LABELS[i]}</div>
+              <div class="ml-desc">${l}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `).join('');
+    document.getElementById('sammDetail').innerHTML=`
+      <div class="samm-detail-title">${p.title}</div>
+      <div class="samm-detail-desc">${p.desc}</div>
+      <div class="stream-grid">${streams}</div>
+    `;
+  }
+
+  window.selectPractice = function(id){
+    selected = id;
+    renderGrid();
+    renderDetail();
+    document.getElementById('sammDetail').scrollIntoView({behavior:'smooth',block:'nearest'});
+  };
+
+  renderGrid();
+  renderDetail();
+})();
+</script>
+</body>
+</html>
